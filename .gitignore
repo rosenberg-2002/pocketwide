@@ -1,0 +1,6 @@
+target/
+.toolchain/
+reference/
+ddi/
+*.log
+/*.exe

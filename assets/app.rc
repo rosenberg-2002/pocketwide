@@ -1,0 +1,17 @@
+1 ICON "assets/icon.ico"
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILETYPE 1
+{
+  BLOCK "StringFileInfo" {
+    BLOCK "040904B0" {
+      VALUE "FileDescription", "Pocketwide"
+      VALUE "ProductName", "Pocketwide"
+      VALUE "FileVersion", VERSION_TEXT
+      VALUE "ProductVersion", VERSION_TEXT
+      VALUE "OriginalFilename", "Pocketwide.exe"
+    }
+  }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

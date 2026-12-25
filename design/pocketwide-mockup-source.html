@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocketwide clickable mockup</title>
+<meta name="claude:search" content="A clickable mockup of the Pocketwide app window, which shows an iPhone's screen on a PC. Pick Cable, Wi-Fi or AirPlay, press Start, and try the controls over a sample game. Buttons below jump to each setup and error screen. Bold coral, blue and yellow panels, with a light and a dark theme.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<style>
+html,body{height:100%;margin:0}
+body{background:#4B4853;overflow:hidden}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6BB8FF;outline-offset:2px}
+#fit{position:absolute;left:50%;top:50%;width:1280px;height:900px;margin:-450px 0 0 -640px}
+</style>
+</head>
+<body>
+<div id="fit"></div>
+<template id="t-App"><div onMouseMove="{{wake}}" style="position: relative; width: {{W}}px; height: {{H}}px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: {{rail}}; color: {{ink}}; font: 400 15px/1.45 Figtree, 'Segoe UI', sans-serif; border-radius: {{radius}}px">
+
+<sc-if value="{{bar}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; height: 36px; display: flex; align-items: center; gap: 8px; padding-left: 12px; font-size: 13px; background: {{rail}}; color: {{ink}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 100 100" style="flex: none"><path d="M13 60V34C13 17 22 8 39 8H61C78 8 87 17 87 34V60Z" fill="#FF6A48"></path><ellipse cx="37" cy="30" rx="6.5" ry="9.5" fill="#17161A"></ellipse><ellipse cx="65" cy="30" rx="6.5" ry="9.5" fill="#17161A"></ellipse><path d="M7 53.500C7 50.500 9 48.800 12 49.200Q50 55 88 49.200C91 48.800 93 50.500 93 53.500V74C93 79 91 81.500 87 83L55 95.200Q50 97 45 95.200L13 83C9 81.500 7 79 7 74Z" fill="#3658C8"></path></svg>
+<span style="flex: 1">Pocketwide</span>
+<svg aria-hidden="true" width="138" height="36" viewBox="0 0 138 36" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 18.5h10M64.5 13.5h9v9h-9zM110 13l10 10M120 13l-10 10"></path></svg>
+</div>
+</sc-if>
+
+<sc-if value="{{isPick}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: {{pickDir}}">
+
+<nav aria-label="Ways to connect" style="flex: none; width: {{railW}}; box-sizing: border-box; display: flex; flex-direction: column; padding: {{railPad}}">
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 0 26px 4px">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 100 100" style="flex: none"><path d="M13 60V34C13 17 22 8 39 8H61C78 8 87 17 87 34V60Z" fill="#FF6A48"></path><ellipse cx="37" cy="30" rx="5.8" ry="9" fill="#17161A"></ellipse><circle cx="38.8" cy="26" r="2.300" fill="#fff"></circle><ellipse cx="65" cy="30" rx="5.8" ry="9" fill="#17161A"></ellipse><circle cx="66.8" cy="26" r="2.300" fill="#fff"></circle><path d="M7 53.500C7 50.500 9 48.800 12 49.200Q50 55 88 49.200C91 48.800 93 50.500 93 53.500V74C93 79 91 81.500 87 83L55 95.200Q50 97 45 95.200L13 83C9 81.500 7 79 7 74Z" fill="#3658C8"></path><path d="M14.500 63V72.500Q14.500 76 18 77.300L47 88.300Q50 89.400 53 88.300L82 77.300Q85.500 76 85.500 72.500V63" fill="none" stroke="#FFCB45" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.200 4.600"></path><rect x="20" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="28.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="62.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="71" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect></svg>
+<svg role="img" aria-label="Pocketwide" viewBox="0 -78 596 80" style="flex: 1; min-width: 0; max-width: 200px; margin-right: 20px"><path d="M0.7 0H16.1V-17.8H22.5Q33 -17.8 33 -26.2Q33 -34.6 33 -42.8Q33 -50.9 33 -59.2Q33.1 -67.5 22.5 -67.5H0.7ZM16.1 -29.1V-56.2H16.5Q17.5 -56.2 17.5 -53.4Q17.5 -50.6 17.5 -42.7Q17.5 -34.8 17.6 -32Q17.6 -29.1 16.5 -29.1ZM51.6 0.4Q67.9 0.4 68.3 -8.2Q68.7 -16.8 68.7 -30.1Q68.7 -43.4 68.3 -52Q67.9 -60.6 51.6 -60.6Q35.4 -60.6 35.1 -52Q34.7 -43.4 34.7 -30.1Q34.7 -16.8 35.1 -8.2Q35.4 0.4 51.6 0.4ZM51.6 -11Q50.5 -11 50.4 -13.7Q50.2 -16.4 50.2 -30.1Q50.2 -43.9 50.4 -46.5Q50.5 -49.2 51.6 -49.2Q52.9 -49.2 53 -46.5Q53.2 -43.9 53.2 -30.1Q53.2 -16.4 53 -13.7Q52.9 -11 51.6 -11ZM89.5 0.4Q105.8 0.4 106.9 -8Q108 -16.4 108.2 -25.4L92.3 -26.6Q92.2 -17.1 91.6 -14.2Q91.1 -11.3 89.5 -11.3Q88.1 -11.3 87.4 -14.2Q86.8 -17.2 86.8 -29.9Q86.8 -43 87.4 -45.9Q88 -48.7 89.5 -48.7Q91.2 -48.7 91.7 -45.9Q92.2 -43.2 92.3 -32.9L108.2 -34.1Q108 -43.9 106.9 -52.2Q105.8 -60.5 89.5 -60.5Q73.1 -60.5 71.8 -52Q70.6 -43.4 70.6 -29.9Q70.6 -16.4 71.8 -8Q73.1 0.4 89.5 0.4ZM131.6 -22.5 136.8 0H154.4L143.3 -38.2ZM111.4 0H128.3V-17.5L132.1 -22.4L143.2 -36.7L154.7 -59.8H136.5L128.3 -41.2V-78.5H111.4ZM182.5 0.5V-11.6Q179 -11.6 177.1 -14.7Q175.1 -17.7 175.1 -29.9Q175.1 -42 177 -45Q179 -48.1 182.4 -48.1Q185.9 -48.1 187.6 -45.3Q188.8 -42.8 189.2 -35.4H173.6V-24.3H206.9Q207.1 -26.9 207.1 -29.9Q207.1 -43.4 203.5 -51.8Q199.8 -60.3 182.4 -60.3Q165.3 -60.3 161.5 -51.9Q157.6 -43.6 157.6 -30Q157.6 -16.7 161.5 -8.1Q165.3 0.5 182.5 0.5ZM182.5 -11.6V0.5Q191.1 0.5 195.6 -1.4Q200 -3.2 202.7 -7Q205.4 -10.6 206 -17.9L189.2 -20.7Q188.6 -17.6 187.9 -15.4Q187.2 -13.2 185.9 -12.4Q184.6 -11.6 182.5 -11.6ZM240.3 0.8Q247 0.8 253.2 -0.6V-13.3Q250.2 -12.2 247 -12.2Q244 -12.2 242.3 -13.4Q240.6 -14.7 240.6 -18.9V-46.3H255.5V-59.4H240.6V-72.7H221.7V-59.4H210.4V-46.3H221.7V-15Q221.7 -6.1 227 -2.6Q232.4 0.8 240.3 0.8ZM273.9 0H300.8L308.9 -39.1L317 0H343.6L357.1 -59.3H336.3L329.7 -13.3H329.6L319 -59.3H299.1L288.3 -13.1H288.2L281.3 -59.3H260.5ZM366.6 0H388.2V-59.1H366.6ZM366.6 -77.9V-64.4H388.2V-77.9ZM459.5 0H482V-78.5H459V-8.9ZM433 0.4Q447.7 0.4 458.2 -5.4Q468.8 -11.2 468.8 -15.7L459 -25.8Q459 -21.8 453.3 -18.2Q447.6 -14.7 440.3 -14.7Q432.3 -14.7 427.8 -18.2Q423.3 -21.7 423.3 -29.4Q423.3 -37.1 427.8 -40.6Q432.3 -44.1 440.3 -44.1Q447.6 -44.1 453.3 -40.7Q459 -37.2 459 -33.1L468.8 -43.2Q468.8 -47.7 458.2 -53.5Q447.7 -59.4 433 -59.4Q418 -59.4 408.9 -51.9Q399.8 -44.4 399.8 -29.6Q399.8 -14.8 408.9 -7.2Q418 0.4 433 0.4ZM543.1 0.7V-13.6Q532.1 -13.6 525 -17.3Q517.9 -20.9 517.9 -28.9Q517.9 -37.2 524.9 -41.1Q532 -45.1 542.3 -45.1Q552.8 -45.1 559.1 -41.9Q563.3 -39.7 564.6 -36.5H515.7V-22.6H588.8Q589.6 -25.3 589.6 -29Q589.6 -43.2 576.2 -51.3Q562.6 -59.3 542.2 -59.3Q522.9 -59.3 508.9 -51.6Q494.7 -44 494.7 -29Q494.7 -13.9 508.9 -6.6Q522.9 0.7 543.1 0.7ZM543.1 -13.6V0.7Q554.8 0.7 562.1 -0.4Q569.3 -1.4 576.1 -3.8Q582.9 -6.1 585.3 -8.4L565.1 -18.6Q562.8 -17 560.3 -15.9Q557.7 -15 553.6 -14.3Q549.6 -13.6 543.1 -13.6Z" fill="currentColor"></path></svg>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: {{waysDir}}; gap: {{waysGap}}px">
+<sc-for list="{{ways}}" as="w" hint-placeholder-count="3">
+<button onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="flex: {{wayFlex}}; min-width: 0; box-sizing: border-box; min-height: {{wayMin}}px; display: flex; align-items: center; justify-content: {{wayJust}}; gap: {{wayGap}}px; padding: {{wayPad}}; border: 0; border-radius: {{wayRad}}; background: {{w.bg}}; color: {{w.fg}}; font: inherit; text-align: left; cursor: pointer">
+<svg aria-hidden="true" width="{{wayIcon}}" height="{{wayIcon}}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{w.icon}}"></path></svg>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font: 700 {{wayName}}px/1.15 Gabarito, 'Segoe UI', sans-serif">{{w.name}}</span>
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 1.35; color: {{w.sub}}">{{w.about}}</span></sc-if>
+</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openCheck}}" aria-pressed="{{isCheck}}" style="margin: auto 20px 0 0; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 2px solid {{line2}}; border-radius: 14px; background: transparent; color: {{ink}}; font: inherit; font-weight: 700; text-align: left; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3.500-4M4 13l2 2 3.500-4M4 20l2 2 3.500-4M13 6.500h7M13 13.500h7M13 20.500h7"></path></svg>Check my setup</button>
+<button onClick="{{openSet}}" style="margin: 8px 20px 0 0; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 2px solid {{line2}}; border-radius: 14px; background: transparent; color: {{ink}}; font: inherit; font-weight: 700; text-align: left; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"></path></svg>Settings</button>
+<sc-if value="{{tall}}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 20px 0 4px; font-size: 13px; color: {{soft}}">Cable and Wi-Fi need iOS 27 or later.</p></sc-if>
+</sc-if>
+</nav>
+
+<main style="flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; background: {{stage}}; color: {{onStage}}; padding: {{stagePad}}; overflow: hidden auto">
+
+<sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 130px; display: flex; align-items: center; justify-content: center">
+<svg role="img" aria-label="{{artLabel}}" viewBox="0 0 580 290" style="width: 100%; height: 100%; max-height: 330px">
+<path d="M362 236h84l10 34H352z" fill="{{artShade}}"></path><rect x="322" y="264" width="164" height="12" rx="6" fill="{{artInk}}"></rect>
+<rect x="246" y="12" width="316" height="226" rx="20" fill="{{artInk}}"></rect>
+<rect x="258" y="24" width="292" height="202" rx="10" fill="{{artOff}}"></rect>
+<sc-if value="{{isBusy}}" hint-placeholder-val="{{ false }}">
+<svg x="258" y="24" width="292" height="202" viewBox="0 0 292 202"><rect width="292" height="202" rx="10" fill="#BDEBF0"></rect><circle cx="196" cy="88" r="44" fill="#FFF3C9"></circle><path d="M0 134Q70 74 146 128T292 106V192a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" fill="#2FA59A"></path><path d="M0 164Q90 124 170 164T292 150V192a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" fill="#155E63"></path></svg>
+</sc-if>
+<sc-if value="{{artCable}}" hint-placeholder-val="{{ true }}"><path d="{{cablePath}}" fill="none" stroke="{{artInk}}" stroke-width="9" stroke-linecap="round"></path><rect x="{{plugX}}" y="{{plugY}}" width="24" height="26" rx="5" fill="{{artWhite}}"></rect></sc-if>
+<sc-if value="{{artWifi}}" hint-placeholder-val="{{ false }}"><path d="M176 104q22 26 0 52M194 86q38 44 0 88M212 68q54 62 0 124" fill="none" stroke="{{artWhite}}" stroke-width="10" stroke-linecap="round"></path></sc-if>
+<sc-if value="{{artAir}}" hint-placeholder-val="{{ false }}"><path d="M140 64L258 24V226L140 196z" fill="{{artWhite}}" opacity=".55"></path></sc-if>
+<sc-if value="{{hasPhone}}" hint-placeholder-val="{{ true }}">
+<rect x="44" y="30" width="110" height="208" rx="22" fill="{{artInk}}"></rect>
+<svg x="51" y="37" width="96" height="194" viewBox="0 0 96 194"><rect width="96" height="194" rx="16" fill="#BDEBF0"></rect><circle cx="62" cy="72" r="24" fill="#FFF3C9"></circle><path d="M0 120Q28 82 54 112T96 100V178a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#2FA59A"></path><path d="M0 154Q34 126 60 150T96 146V178a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#155E63"></path></svg>
+</sc-if>
+<sc-if value="{{noPhone}}" hint-placeholder-val="{{ false }}"><rect x="47" y="33" width="104" height="202" rx="20" fill="none" stroke="{{artInk}}" stroke-width="5" stroke-dasharray="13 11"></rect></sc-if>
+</svg>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 14px; padding-top: 20px">
+<h1 style="margin: 0; font: 700 {{h1}}px/1.08 Gabarito, 'Segoe UI', sans-serif; text-wrap: balance">{{title}}</h1>
+<sc-if value="{{line}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; max-width: 46ch">{{line}}</p></sc-if>
+<sc-for list="{{phones}}" as="d" hint-placeholder-count="1">
+<button onClick="{{connect}}" style="box-sizing: border-box; width: 100%; min-height: 76px; display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px; border: 0; border-radius: 18px; background: {{card}}; color: {{cardInk}}; font: inherit; text-align: left; cursor: pointer">
+<svg aria-hidden="true" width="24" height="40" viewBox="0 0 24 40" style="flex: none"><rect width="24" height="40" rx="6" fill="{{cardInk}}"></rect><rect x="3" y="3" width="18" height="34" rx="3.5" fill="{{accent}}"></rect></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font: 700 19px/1.25 Gabarito, 'Segoe UI', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{d.name}}</span><span style="font-size: 14px; color: {{cardSoft}}">{{d.about}}</span></span>
+<span style="flex: none; min-height: 48px; box-sizing: border-box; padding: 0 22px; display: flex; align-items: center; border-radius: 12px; background: {{btn}}; color: {{btnInk}}; font-weight: 700">Start</span>
+</button>
+</sc-for>
+<sc-if value="{{isBusy}}" hint-placeholder-val="{{ false }}"><button onClick="{{cancel}}" style="align-self: flex-start; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 700; cursor: pointer">Cancel</button></sc-if>
+<sc-if value="{{narrowCheck}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{openCheck}}" aria-pressed="{{isCheck}}" style="flex: 1 1 auto; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 2px solid {{onStage}}; border-radius: 14px; background: transparent; color: {{onStage}}; font: inherit; font-weight: 700; text-align: left; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3.500-4M4 13l2 2 3.500-4M4 20l2 2 3.500-4M13 6.500h7M13 13.500h7M13 20.500h7"></path></svg>Check my setup</button><button onClick="{{openSet}}" style="flex: 1 1 auto; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 2px solid {{onStage}}; border-radius: 14px; background: transparent; color: {{onStage}}; font: inherit; font-weight: 700; text-align: left; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"></path></svg>Settings</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isCheck}}" hint-placeholder-val="{{ false }}">
+<div style="margin: auto 0; display: flex; flex-direction: column; gap: 14px">
+<div role="status" style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font: 700 {{h1}}px/1.08 Gabarito, 'Segoe UI', sans-serif">{{checkTitle}}</h1><p style="margin: 0; font-size: 15px">{{checkLine}}</p></div>
+<sc-if value="{{hasFixes}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{fixes}}" as="c" hint-placeholder-count="2">
+<li style="min-height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 16px; background: {{card}}; color: {{cardInk}}"><svg role="img" aria-label="{{c.word}}" width="22" height="22" viewBox="0 0 22 22" style="flex: none"><circle cx="11" cy="11" r="10" fill="{{c.fill}}" stroke="{{c.edge}}" stroke-width="2" stroke-dasharray="{{c.dash}}"></circle><path d="{{c.mark}}" fill="none" stroke="{{c.ink}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font: 700 17px/1.3 Gabarito, 'Segoe UI', sans-serif">{{c.name}}</span><span style="font-size: 14px; line-height: 1.35; color: {{cardSoft}}">{{c.note}}</span></span>
+<sc-if value="{{c.fix}}" hint-placeholder-val="{{ true }}"><button onClick="{{c.go}}" style="flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 700; cursor: pointer">{{c.fix}}</button></sc-if></li>
+</sc-for></ul></sc-if>
+<div style="display: grid; grid-template-columns: {{checkCols}}; gap: 10px; align-items: stretch">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section style="min-width: 0; border-radius: 16px; padding: 10px 14px 10px 16px; background: {{card}}; color: {{cardInk}}">
+<h2 style="margin: 0 0 3px; font: 700 17px/1.4 Gabarito, 'Segoe UI', sans-serif">{{g.name}}</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g.rows}}" as="c" hint-placeholder-count="5"><li style="display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; font-size: 15px; line-height: 22px"><svg role="img" aria-label="{{c.word}}" width="22" height="22" viewBox="0 0 22 22" style="flex: none"><circle cx="11" cy="11" r="10" fill="{{c.fill}}" stroke="{{c.edge}}" stroke-width="2" stroke-dasharray="{{c.dash}}"></circle><path d="{{c.mark}}" fill="none" stroke="{{c.ink}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="min-width: 0">{{c.name}}<sc-if value="{{c.small}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 13px; line-height: 1.3; color: {{cardSoft}}">{{c.small}}</span></sc-if></span></li></sc-for>
+</ul></section>
+</sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{doneCheck}}" style="min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 700; cursor: pointer">{{doneName}}</button>
+<button onClick="{{openCheck}}" style="min-height: 48px; padding: 0 20px; border: 2px solid {{onStage}}; border-radius: 12px; background: transparent; color: {{onStage}}; font: inherit; font-weight: 700; cursor: pointer">Check again</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ false }}">
+<div style="margin: auto 0; display: flex; align-items: center; gap: 36px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{stages}}" hint-placeholder-val="{{ false }}">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="4"><li style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; font-weight: {{s.weight}}"><span style="display: block; height: 7px; margin-bottom: 7px; border-radius: 4px; background: {{s.bar}}"></span>{{s.name}}</li></sc-for>
+</ol>
+</sc-if>
+<h1 style="margin: 0; font: 700 {{h1}}px/1.08 Gabarito, 'Segoe UI', sans-serif; text-wrap: balance">{{title}}</h1>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li style="display: flex; gap: 14px; font-size: 16px; line-height: 1.4"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: {{artInk}}; color: {{stage}}; font: 700 16px/1 Gabarito, sans-serif">{{s.n}}</span><span style="padding-top: 3px">{{s.t}}</span></li>
+</sc-for>
+</ol>
+<sc-if value="{{action}}" hint-placeholder-val="{{ false }}"><button onClick="{{next}}" style="align-self: flex-start; min-height: 50px; padding: 0 24px; border: 0; border-radius: 12px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{action}}</button></sc-if>
+<p style="margin: 0; font-size: 14px">{{after}}</p>
+</div>
+<sc-if value="{{showPic}}" hint-placeholder-val="{{ true }}">
+<svg role="img" aria-label="{{picLabel}}" viewBox="0 0 210 400" style="flex: none; width: 210px; height: 400px" font-family="Figtree, sans-serif">
+<sc-if value="{{picPhone}}" hint-placeholder-val="{{ true }}"><rect width="210" height="{{frameH}}" rx="38" fill="{{artInk}}"></rect><rect x="10" y="10" width="190" height="{{screenH}}" rx="29" fill="{{phoneBg}}"></rect></sc-if>
+<sc-if value="{{pPlug}}" hint-placeholder-val="{{ false }}"><path d="M105 336V404" stroke="{{artInk}}" stroke-width="14"></path><rect x="86" y="302" width="38" height="44" rx="9" fill="{{artWhite}}"></rect><path d="M112 84L76 158h26l-8 58 40-78h-28z" fill="{{accent}}" stroke="#17161A" stroke-width="7" stroke-linejoin="round"></path></sc-if>
+<sc-if value="{{pTrust}}" hint-placeholder-val="{{ false }}"><rect x="22" y="118" width="166" height="158" rx="20" fill="#fff"></rect><text x="105" y="154" text-anchor="middle" font-size="15" font-weight="700" fill="#17161A">Trust This</text><text x="105" y="173" text-anchor="middle" font-size="15" font-weight="700" fill="#17161A">Computer?</text><rect x="34" y="190" width="142" height="36" rx="11" fill="{{accent}}"></rect><text x="105" y="213" text-anchor="middle" font-size="15" font-weight="700" fill="#17161A">Trust</text><text x="105" y="254" text-anchor="middle" font-size="14" fill="#5E5B66">Don’t Trust</text></sc-if>
+<sc-if value="{{pDev}}" hint-placeholder-val="{{ false }}"><g fill="#fff"><rect x="22" y="50" width="166" height="42" rx="12"></rect><rect x="22" y="100" width="166" height="42" rx="12"></rect><rect x="22" y="150" width="166" height="42" rx="12"></rect><rect x="22" y="200" width="166" height="42" rx="12"></rect></g><g fill="#C9C5CF"><rect x="36" y="66" width="80" height="10" rx="5"></rect><rect x="36" y="116" width="104" height="10" rx="5"></rect><rect x="36" y="166" width="64" height="10" rx="5"></rect><rect x="36" y="216" width="92" height="10" rx="5"></rect></g><rect x="16" y="258" width="178" height="58" rx="15" fill="{{accent}}"></rect><text x="30" y="283" font-size="14.5" font-weight="700" fill="#17161A">Developer</text><text x="30" y="301" font-size="14.5" font-weight="700" fill="#17161A">Mode</text><rect x="136" y="273" width="46" height="28" rx="14" fill="#17161A"></rect><circle cx="168" cy="287" r="10.5" fill="#fff"></circle></sc-if>
+<sc-if value="{{pAir}}" hint-placeholder-val="{{ false }}"><path d="M150 22q26 6 30 34" fill="none" stroke="#17161A" stroke-width="5" stroke-linecap="round"></path><path d="M171 50l9 9 8-10" fill="none" stroke="#17161A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><g fill="#fff"><rect x="24" y="78" width="76" height="76" rx="20"></rect><rect x="110" y="78" width="76" height="76" rx="20"></rect><rect x="110" y="164" width="34" height="76" rx="14"></rect><rect x="152" y="164" width="34" height="76" rx="14"></rect><rect x="24" y="250" width="76" height="34" rx="14"></rect><rect x="110" y="250" width="76" height="34" rx="14"></rect></g><rect x="20" y="160" width="84" height="84" rx="22" fill="{{accent}}"></rect><path d="M40 184h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4v-18a4 4 0 0 1 4-4zM84 196a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H52a4 4 0 0 1-4-4" fill="none" stroke="#17161A" stroke-width="4" stroke-linecap="round"></path></sc-if>
+<sc-if value="{{pLock}}" hint-placeholder-val="{{ false }}"><path d="M78 184v-22a27 27 0 0 1 54 0v22" fill="none" stroke="#17161A" stroke-width="11"></path><rect x="61" y="180" width="88" height="72" rx="17" fill="#17161A"></rect><circle cx="105" cy="211" r="9" fill="{{accent}}"></circle><rect x="101" y="213" width="8" height="19" rx="4" fill="{{accent}}"></rect></sc-if>
+<sc-if value="{{pGet}}" hint-placeholder-val="{{ false }}"><path d="M78 268h54l8 36H70z" fill="{{artShade}}"></path><rect x="50" y="298" width="110" height="12" rx="6" fill="{{artInk}}"></rect><rect y="92" width="210" height="180" rx="20" fill="{{artInk}}"></rect><rect x="10" y="102" width="190" height="160" rx="11" fill="{{phoneBg}}"></rect><rect x="71" y="116" width="68" height="68" rx="18" fill="{{accent}}"></rect><path d="M105 130v26M93 146l12 12 12-12M89 170h32" fill="none" stroke="#17161A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><rect x="62" y="200" width="86" height="38" rx="12" fill="#17161A"></rect><text x="105" y="225" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Get</text></sc-if>
+<sc-if value="{{pNet}}" hint-placeholder-val="{{ false }}"><path d="M42 172q63-58 126 0M64 199q41-36 82 0M86 225q19-16 38 0" fill="none" stroke="#17161A" stroke-width="12" stroke-linecap="round"></path><circle cx="105" cy="248" r="9" fill="#17161A"></circle></sc-if>
+</svg>
+</sc-if>
+</div>
+</sc-if>
+</main>
+</div>
+</sc-if>
+
+<sc-if value="{{isSet}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: {{pickDir}}">
+<nav aria-label="Settings" style="flex: none; width: {{railW}}; box-sizing: border-box; display: flex; flex-direction: {{pickNav}}; align-items: {{navAlign}}; gap: 4px; padding: {{setRailPad}}">
+<button onClick="{{closeSet}}" aria-label="Back to the home screen" style="flex: none; align-self: flex-start; min-height: 48px; display: flex; align-items: center; gap: 8px; margin: 0 0 {{backGap}}px; padding: 0 16px 0 8px; border: 0; border-radius: 14px; background: transparent; color: {{ink}}; font: inherit; font-weight: 700; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg>Back</button>
+<sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{setNav}}" as="n" hint-placeholder-count="6"><button onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 16px; border: 0; border-radius: 18px 0 0 18px; background: {{n.bg}}; color: {{ink}}; font: 700 18px/1.15 Gabarito, 'Segoe UI', sans-serif; text-align: left; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{n.icon}}"></path></svg>{{n.name}}</button></sc-for>
+</sc-if>
+<sc-if value="{{narrow}}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font: 700 20px/1 Gabarito, 'Segoe UI', sans-serif">Settings</h1></sc-if>
+</nav>
+<main style="flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; background: {{setStage}}; color: {{ink}}; padding: {{setPad}}; overflow: hidden auto; display: flex; flex-direction: column; gap: 30px">
+<sc-for list="{{secs}}" as="g" hint-placeholder-count="1">
+<section style="flex: none; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 {{setH}}px/1.08 Gabarito, 'Segoe UI', sans-serif">{{g.name}}</h2>
+<sc-if value="{{g.about}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 18px"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 100 100" style="flex: none"><path d="M13 60V34C13 17 22 8 39 8H61C78 8 87 17 87 34V60Z" fill="#FF6A48"></path><ellipse cx="37" cy="30" rx="5.8" ry="9" fill="#17161A"></ellipse><circle cx="38.8" cy="26" r="2.300" fill="#fff"></circle><ellipse cx="65" cy="30" rx="5.8" ry="9" fill="#17161A"></ellipse><circle cx="66.8" cy="26" r="2.300" fill="#fff"></circle><path d="M7 53.500C7 50.500 9 48.800 12 49.200Q50 55 88 49.200C91 48.800 93 50.500 93 53.500V74C93 79 91 81.500 87 83L55 95.200Q50 97 45 95.200L13 83C9 81.500 7 79 7 74Z" fill="#3658C8"></path><path d="M14.500 63V72.500Q14.500 76 18 77.300L47 88.300Q50 89.400 53 88.300L82 77.300Q85.500 76 85.500 72.500V63" fill="none" stroke="#FFCB45" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.200 4.600"></path><rect x="20" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="28.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="62.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="71" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect></svg><div><div style="font: 700 22px/1.2 Gabarito, 'Segoe UI', sans-serif">Pocketwide 1.0</div><div style="font-size: 15px; color: {{soft}}">Free and open source</div></div></div></sc-if>
+<sc-for list="{{g.cards}}" as="c" hint-placeholder-count="1">
+<div style="border-radius: 18px; background: {{card}}; color: {{cardInk}}; padding: 0 18px">
+<sc-if value="{{c.title}}" hint-placeholder-val="{{ false }}"><div style="padding: 13px 0 7px"><h3 style="margin: 0; font: 700 17px/1.3 Gabarito, 'Segoe UI', sans-serif">{{c.title}}</h3><p role="status" style="margin: 0; font-size: 14px; line-height: 1.35; color: {{cardSoft}}">{{c.help}}</p></div></sc-if>
+<sc-for list="{{c.rows}}" as="r" hint-placeholder-count="4">
+<div style="min-height: {{r.min}}px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: {{r.pad}}; border-top: {{r.top}}">
+<div style="flex: 1 1 {{r.basis}}; min-width: 0"><div style="font-weight: 700">{{r.name}}</div><sc-if value="{{r.help}}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; line-height: 1.35; color: {{cardSoft}}">{{r.help}}</div></sc-if></div>
+<sc-if value="{{r.tiles}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Theme" style="flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 4px">
+<sc-for list="{{r.tiles}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 5px 5px 9px; border: 3px solid {{o.edge}}; border-radius: 16px; background: transparent; color: {{cardInk}}; font: inherit; font-weight: 700; line-height: 1.2; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 160 84" style="display: block; width: 100%; height: auto; margin-bottom: 8px"><rect width="160" height="84" rx="9" fill="{{o.a}}"></rect><path d="M48 0H151a9 9 0 0 1 9 9V75a9 9 0 0 1-9 9H48z" fill="{{o.b}}"></path><sc-if value="{{o.half}}" hint-placeholder-val="{{ false }}"><path d="M94 0H151a9 9 0 0 1 9 9V75a9 9 0 0 1-9 9H66z" fill="#54200F"></path></sc-if><g fill="{{o.c}}"><rect x="10" y="13" width="28" height="7" rx="3.500"></rect><rect x="10" y="29" width="22" height="7" rx="3.500"></rect><rect x="10" y="45" width="25" height="7" rx="3.500"></rect></g><rect x="62" y="55" width="84" height="17" rx="6" fill="{{o.d}}"></rect><rect x="1" y="1" width="158" height="82" rx="8" fill="none" stroke="{{line2}}" stroke-width="2"></rect></svg>{{o.name}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.segs}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{r.name}}" style="flex: 0 1 auto; max-width: 100%; box-sizing: border-box; display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: {{setStage}}"><sc-for list="{{r.segs}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 {{segPad}}px; border: 0; border-radius: 10px; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer">{{o.name}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.sw}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.go}}" role="switch" aria-checked="{{r.on}}" aria-label="{{r.name}}" style="flex: none; width: 56px; height: 44px; padding: 0 2px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center"><span style="width: 52px; height: 30px; box-sizing: border-box; padding: 3px; border: 2px solid {{r.edge}}; border-radius: 15px; background: {{r.bg}}; display: flex; align-items: center; justify-content: {{r.side}}"><span style="width: 18px; height: 18px; margin: 0 2px; border-radius: 50%; background: {{r.knob}}"></span></span></button></sc-if>
+<sc-if value="{{r.key}}" hint-placeholder-val="{{ false }}"><kbd style="flex: none; box-sizing: border-box; min-width: 44px; padding: 4px 12px; border-radius: 9px; background: {{setStage}}; font: 700 15px/1.45 Figtree, 'Segoe UI', sans-serif; text-align: center">{{r.key}}</kbd></sc-if>
+<sc-if value="{{r.slide}}" hint-placeholder-val="{{ false }}"><label style="flex: 0 1 240px; display: flex; align-items: center; gap: 12px"><input type="range" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" aria-label="Volume" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: {{setOn}}; cursor: pointer"><span style="width: 30px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{vol}}</span></label></sc-if>
+<sc-if value="{{r.output}}" hint-placeholder-val="{{ false }}"><select value="{{r.output}}" onChange="{{r.go}}" aria-label="{{r.name}}" style="flex: 0 1 240px; min-width: 0; height: 44px; padding: 0 10px; border: 2px solid {{line2}}; border-radius: 12px; background: {{card}}; color: {{cardInk}}; font: inherit; font-weight: 700"><option>Same as Windows</option><option>Speakers</option><option>Headphones</option></select></sc-if>
+<sc-if value="{{r.field}}" hint-placeholder-val="{{ false }}"><input type="text" value="{{r.text}}" placeholder="Pocketwide" onChange="{{r.go}}" aria-label="{{r.name}}" style="flex: 0 1 240px; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 12px; border: 2px solid {{line2}}; border-radius: 12px; background: {{card}}; color: {{cardInk}}; font: inherit; font-weight: 700"></sc-if>
+<sc-if value="{{r.acts}}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; gap: 8px"><sc-for list="{{r.acts}}" as="o" hint-placeholder-count="1"><button onClick="{{o.go}}" style="min-height: 44px; padding: 0 16px; border: 2px solid {{o.edge}}; border-radius: 12px; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-weight: 700; cursor: pointer">{{o.name}}</button></sc-for></div></sc-if>
+</div>
+</sc-for></div>
+</sc-for></section>
+</sc-for>
+</main>
+</div>
+</sc-if>
+
+<sc-if value="{{isLive}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{touch}}" style="position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; color: #fff">
+<svg role="img" aria-label="A game running on the phone" viewBox="0 0 1000 461" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: {{picDim}}">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FB9CF"></stop><stop offset="1" stop-color="#FFE9B8"></stop></linearGradient></defs>
+<rect width="1000" height="461" fill="url(#sky)"></rect>
+<circle cx="560" cy="170" r="88" fill="#FFF6D6"></circle>
+<path d="M0 250L120 150 210 230 330 110 450 240 540 180 640 250 780 120 900 230 1000 170V461H0z" fill="#8FD0CB"></path><path d="M330 110l120 130-80-20zM780 120l120 110-74-14z" fill="#73BDBB"></path>
+<path d="M0 300Q140 220 280 290T560 280 820 280 1000 260V461H0z" fill="#2FA59A"></path>
+<path d="M0 360Q180 300 340 350T680 340 1000 330V461H0z" fill="#1C7F7D"></path>
+<g><rect x="60" y="336" width="250" height="140" rx="22" fill="#0F4B52"></rect><rect x="60" y="336" width="250" height="26" rx="13" fill="#FFCB45"></rect><rect x="410" y="372" width="190" height="110" rx="22" fill="#0F4B52"></rect><rect x="410" y="372" width="190" height="26" rx="13" fill="#FFCB45"></rect><rect x="700" y="318" width="260" height="160" rx="22" fill="#0F4B52"></rect><rect x="700" y="318" width="260" height="26" rx="13" fill="#FFCB45"></rect></g>
+<g fill="#fff"><circle cx="372" cy="262" r="9"></circle><circle cx="420" cy="222" r="9"></circle><circle cx="548" cy="196" r="9"></circle><circle cx="604" cy="222" r="9"></circle><circle cx="652" cy="262" r="9"></circle></g>
+<path d="M400 318q28-30 60-36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"></path>
+<g transform="rotate(-10 490 250)"><path d="M462 222l-4-34 28 18zM520 222l6-34-28 18z" fill="#D94A2F"></path><rect x="452" y="206" width="78" height="72" rx="34" fill="#FF7A5C"></rect><path d="M452 246q39 26 78 0a34 34 0 0 1-34 32h-10a34 34 0 0 1-34-32z" fill="#FFE6DC"></path><circle cx="482" cy="236" r="6" fill="#17161A"></circle><circle cx="510" cy="236" r="6" fill="#17161A"></circle><path d="M466 276l-10 16M514 276l12 14" stroke="#D94A2F" stroke-width="11" stroke-linecap="round"></path></g>
+<path d="M850 318v-66" stroke="#17161A" stroke-width="7"></path><path d="M850 250l56 20-56 20z" fill="#FF7A5C"></path>
+<text x="500" y="52" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="700" font-size="34" fill="#17161A">1,240</text>
+</svg>
+
+<sc-if value="{{dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{dotX}}px; top: {{dotY}}px; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: rgba(255,255,255,.45); border: 3px solid #fff; box-sizing: border-box"></span></sc-if>
+
+<sc-if value="{{rate}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; top: 12px; padding: 5px 11px; border-radius: 9px; background: rgba(23,22,26,.88); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">60 fps · 2556 × 1179</div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 12px; right: 12px; top: 14px; display: flex; justify-content: center; pointer-events: none"><span style="max-width: 420px; padding: 11px 18px; border-radius: 12px; background: #17161A; font-weight: 600; text-align: center">{{toast}}</span></div></sc-if>
+
+<sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: grid; place-items: center; padding: 16px"><div style="box-sizing: border-box; width: 100%; max-width: 400px; padding: 26px; border-radius: 22px; background: {{card}}; color: {{cardInk}}; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{asleep}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 100 100"><path d="M13 60V34C13 17 22 8 39 8H61C78 8 87 17 87 34V60Z" fill="#FF6A48"></path><path d="M29 31q7 7.500 14 0" fill="none" stroke="#17161A" stroke-width="4.600" stroke-linecap="round"></path><path d="M57 31q7 7.500 14 0" fill="none" stroke="#17161A" stroke-width="4.600" stroke-linecap="round"></path><path d="M7 53.500C7 50.500 9 48.800 12 49.200Q50 55 88 49.200C91 48.800 93 50.500 93 53.500V74C93 79 91 81.500 87 83L55 95.200Q50 97 45 95.200L13 83C9 81.500 7 79 7 74Z" fill="#3658C8"></path><path d="M14.500 63V72.500Q14.500 76 18 77.300L47 88.300Q50 89.400 53 88.300L82 77.300Q85.500 76 85.500 72.500V63" fill="none" stroke="#FFCB45" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.200 4.600"></path><rect x="20" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="28.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="62.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="71" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect></svg></sc-if><sc-if value="{{cutOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 100 100"><path d="M13 60V34C13 17 22 8 39 8H61C78 8 87 17 87 34V60Z" fill="#FF6A48"></path><path d="M30.5 25.500l11 11M41.5 25.500l-11 11" fill="none" stroke="#17161A" stroke-width="4.600" stroke-linecap="round"></path><path d="M58.5 25.500l11 11M69.5 25.500l-11 11" fill="none" stroke="#17161A" stroke-width="4.600" stroke-linecap="round"></path><path d="M7 53.500C7 50.500 9 48.800 12 49.200Q50 55 88 49.200C91 48.800 93 50.500 93 53.500V74C93 79 91 81.500 87 83L55 95.200Q50 97 45 95.200L13 83C9 81.500 7 79 7 74Z" fill="#3658C8"></path><path d="M14.500 63V72.500Q14.500 76 18 77.300L47 88.300Q50 89.400 53 88.300L82 77.300Q85.500 76 85.500 72.500V63" fill="none" stroke="#FFCB45" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.200 4.600"></path><rect x="20" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="28.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="62.5" y="45.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect><rect x="71" y="44.5" width="9" height="15" rx="4.500" fill="#FF6A48" stroke="#3658C8" stroke-width="2"></rect></svg></sc-if>
+<h2 style="margin: 0; font: 700 25px/1.1 Gabarito, 'Segoe UI', sans-serif">{{overTitle}}</h2><p style="margin: 0; font-size: 16px">{{overText}}</p>
+<button onClick="{{leave}}" style="align-self: flex-start; margin-top: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 700; cursor: pointer">Back to phone list</button></div></div>
+</sc-if>
+
+<sc-if value="{{side}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 8px; top: 50%; margin-top: -66px; width: 68px; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; border-radius: 16px; background: rgba(23,22,26,.92)">
+<button onClick="{{toggleControl}}" style="height: 62px; border: 0; border-radius: 12px; background: {{accent}}; color: #17161A; font: 700 12px/1 Figtree, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6.2 1.8L10 19z"></path></svg>Stop</button>
+<button onClick="{{home}}" style="height: 62px; border: 0; border-radius: 12px; background: transparent; color: #fff; font: 600 12px/1 Figtree, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Home</button>
+</div>
+</sc-if>
+
+<sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{stay}}" style="position: absolute; right: {{menuR}}px; bottom: {{menuB}}px; width: 312px; max-width: calc(100% - 8px); box-sizing: border-box; padding: 16px; border-radius: 20px; background: #17161A; display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{closeMenu}}" aria-label="Close settings" style="position: absolute; right: 6px; top: 4px; width: 44px; height: 44px; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"></path></svg></button>
+<sc-if value="{{hasQuality}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 700">Picture quality</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 13px; background: #34323A">
+<sc-for list="{{quality}}" as="q" hint-placeholder-count="2"><button onClick="{{q.pick}}" aria-pressed="{{q.on}}" style="min-height: 44px; border: 0; border-radius: 10px; background: {{q.bg}}; color: {{q.fg}}; font: inherit; font-weight: 700; cursor: pointer">{{q.name}}</button></sc-for></div>
+<sc-if value="{{roomy}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #C4C0CC">{{qualityHint}}</span></sc-if></div>
+</sc-if>
+<sc-if value="{{isAir}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; padding-right: 34px; color: #C4C0CC">With AirPlay, the iPhone picks the picture quality by itself.</span></sc-if>
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+<button onClick="{{t.flip}}" role="switch" aria-checked="{{t.on}}" style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-weight: 700; text-align: left; cursor: pointer"><span style="flex: 1">{{t.name}}</span><span style="width: 46px; height: 28px; box-sizing: border-box; padding: 4px; border-radius: 14px; background: {{t.bg}}; display: flex; justify-content: {{t.side}}"><span style="width: 20px; height: 20px; border-radius: 50%; background: {{t.knob}}"></span></span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{dock}}" hint-placeholder-val="{{ true }}">
+<div onClick="{{stay}}" style="position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; pointer-events: none">
+<div style="pointer-events: auto; box-sizing: border-box; width: {{dockW}}px; padding: 6px; border-radius: 20px; background: rgba(23,22,26,.94); display: flex; flex-direction: {{dockDir}}; align-items: stretch; gap: 6px">
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px">
+<button onClick="{{leave}}" style="flex: none; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #17161A; font: inherit; font-weight: 700; cursor: pointer">Disconnect</button>
+<button onClick="{{mute}}" aria-label="{{muteLabel}}" style="flex: none; width: 44px; height: 48px; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{volIcon}}"></path></svg></button>
+<label style="flex: 1; min-width: 0; display: flex; padding-right: 12px"><input type="range" min="0" max="100" value="{{vol}}" onChange="{{setVol}}" aria-label="Volume" style="width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: {{accent}}; cursor: pointer"></label>
+</div>
+<div style="flex: none; display: flex">
+<sc-for list="{{tools}}" as="t" hint-placeholder-count="5"><button onClick="{{t.go}}" style="flex: {{toolFlex}}; min-width: 0; height: 54px; padding: 0; border: 0; border-radius: 14px; background: {{t.bg}}; color: {{t.fg}}; font: 600 12px/1 Figtree, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>{{t.name}}</button></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div></template>
+<template id="t-Main"><div onPointerMove="{{drag}}" onPointerUp="{{drop}}" onPointerLeave="{{drop}}" style="position: relative; width: 1280px; height: 900px; overflow: hidden; background: {{desk}}; font: 500 14px/1.3 Figtree, 'Segoe UI', sans-serif">
+<div style="position: absolute; left: {{x}}px; top: {{y}}px; width: {{w}}px; height: {{h}}px; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.32)">
+<dc-import name="App" play="{{ true }}" w="{{w}}" h="{{h}}" full="{{full}}" theme="{{theme}}" jump="{{jump}}" shape="{{shape}}" hint-size="960px,640px"></dc-import>
+<sc-if value="{{canSize}}" hint-placeholder-val="{{ true }}"><button onPointerDown="{{grab}}" aria-label="Drag to resize the window" style="position: absolute; right: -14px; bottom: -14px; width: 30px; height: 30px; padding: 0; border: 3px solid {{desk}}; border-radius: 50%; background: #fff; color: #17161A; cursor: nwse-resize; touch-action: none; display: grid; place-items: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M7 12h5V7M2 7V2h5"></path></svg></button></sc-if>
+</div>
+<sc-if value="{{canSize}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; color: #fff">
+<span style="padding-right: 6px">Not part of the app. Jump to:</span>
+<sc-for list="{{jumps}}" as="j" hint-placeholder-count="10"><button onClick="{{j.go}}" style="min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(255,255,255,.16); color: #fff; font: inherit; cursor: pointer">{{j.name}}</button></sc-for>
+<button onClick="{{flip}}" style="min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #fff; color: #17161A; font: inherit; font-weight: 700; cursor: pointer">{{themeName}}</button>
+</div>
+</sc-if>
+</div></template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+{
+// Draws a template with {{holes}}, <sc-if> and <sc-for> as React elements.
+const h = React.createElement;
+const get = (path, v) => path === 'true' ? true : path === 'false' ? false : path.split('.').reduce((o, k) => o?.[k], v);
+const fill = (s, v) => {
+  const one = s.match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+  return one ? get(one[1], v) : s.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, p) => get(p, v) ?? '');
+};
+const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const EVENTS = { onclick: 'onClick', onchange: 'onChange', onmousemove: 'onMouseMove', onpointerdown: 'onPointerDown', onpointermove: 'onPointerMove', onpointerup: 'onPointerUp', onpointerleave: 'onPointerLeave' };
+const css = (s) => Object.fromEntries(s.split(';').map((d) => d.split(/:(.*)/s)).filter((d) => d[1]).map(([k, x]) => [camel(k.trim()), x.trim()]));
+const kids = (n, v) => [...n.childNodes].map((c, i) => draw(c, v, i));
+function draw(n, v, key) {
+  if (n.nodeType === 3) return n.data.includes('{{') ? n.data.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, p) => get(p, v) ?? '') : n.data.trim() ? n.data : null;
+  if (n.nodeType !== 1) return null;
+  const tag = n.localName, a = (k) => fill(n.getAttribute(k), v);
+  if (tag === 'sc-if') return a('value') ? h(React.Fragment, { key }, ...kids(n, v)) : null;
+  if (tag === 'sc-for') return h(React.Fragment, { key }, (a('list') ?? []).map((x, i) => h(React.Fragment, { key: i }, ...kids(n, { ...v, [n.getAttribute('as')]: x }))));
+  const p = { key };
+  for (const { name, value } of n.attributes) {
+    if (name.startsWith('hint-')) continue;
+    const x = fill(value, v);
+    p[name === 'style' ? 'style' : EVENTS[name] ?? (/^(aria|data)-/.test(name) ? name : camel(name))] = name === 'style' ? css(x) : x;
+  }
+  if (tag === 'dc-import') return h(App, p);
+  return h(tag, p, ...kids(n, v));
+}
+class DCLogic extends React.Component {
+  render() { return h(React.Fragment, null, ...kids(document.getElementById('t-' + this.constructor.name).content, this.renderVals())); }
+}
+const WAYS = {
+  cable: { name: 'Cable', about: 'Best for games. Charges the phone too.', bright: '#FF7A5C', deep: '#54200F', icon: 'M12 3h8v7h-8zM9 10h14v8a7 7 0 0 1-14 0zM16 25v5', found: 'Plugged in and ready' },
+  wifi: { name: 'Wi-Fi', about: 'No cable after the first setup.', bright: '#6BB8FF', deep: '#12365C', icon: 'M3 12q13-12 26 0M8 18q8-7 16 0M13 23.5q3-2.500 6 0', found: 'On your Wi-Fi and ready' },
+  air: { name: 'AirPlay', about: 'No setup. Watch only, no control from the PC.', bright: '#FFCB45', deep: '#4A3705', icon: 'M8 23H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2M16 20l7 8H9z', found: 'Connected and ready' }
+};
+const HELP = {
+  app: { stage: 0, pic: 'pGet', label: 'The Get button in the store on this PC', title: 'Get Apple’s free app', steps: ['This PC needs “Apple Devices” to talk to an iPhone. Apple makes it, and it’s free.', 'Open the Microsoft Store below and press Get.', 'Open Apple Devices once and leave it running.'], action: 'Open Microsoft Store' },
+  plug: { stage: 1, pic: 'pPlug', label: 'A phone with its cable plugged in', title: 'Plug in your iPhone', steps: ['Connect the iPhone to this PC with its USB cable.', 'Unlock the iPhone.', 'Nothing happens? Try another USB port or cable. Some cables only charge.'] },
+  trust: { stage: 2, pic: 'pTrust', label: 'The Trust This Computer question on the iPhone', title: 'Tap Trust on your iPhone', steps: ['Unlock the iPhone. It asks “Trust This Computer?”', 'Tap Trust and type your passcode.', 'No question? Unplug the cable and plug it in again.'] },
+  lock: { stage: 2, pic: 'pLock', label: 'A locked phone', title: 'Unlock your iPhone', steps: ['Use Face ID, Touch ID or your passcode.', 'Keep it unlocked while you play.'] },
+  dev: { stage: 3, pic: 'pDev', label: 'The Developer Mode switch at the bottom of the iPhone’s list', title: 'Turn on Developer Mode', steps: ['On the iPhone, open Settings, then Privacy & Security.', 'Scroll to the very bottom and tap Developer Mode.', 'Switch it on. The iPhone restarts.', 'Unlock it again and tap Turn On.'], after: 'Apple asks for this before any app may show the screen. You can turn it off again any time.' },
+  video: { pic: 'pGet', label: 'The Get button in the store on this PC', title: 'Add video support to Windows', steps: ['Windows needs “HEVC Video Extensions” to show the iPhone’s picture. This PC doesn’t have it yet.', 'Get it from the Microsoft Store. Microsoft charges US$0.99.'], action: 'Open Microsoft Store' },
+  once: { pic: 'pPlug', label: 'A phone with its cable plugged in', title: 'Plug in the cable once', steps: ['Wi-Fi needs a quick setup over the cable, only the first time.', 'Connect the iPhone to this PC and unlock it.', 'Unplug it when you see its screen here.'] },
+  net: { pic: 'pNet', label: 'Wi-Fi signal on the iPhone', title: 'Can’t find your iPhone', steps: ['Unlock the iPhone and check that it uses the same Wi-Fi as this PC.', 'Guest and public Wi-Fi often block this. Use your home Wi-Fi.', 'Turn off any VPN on both.', 'Still nothing? Plug in the cable for a moment.'] },
+  air: { pic: 'pAir', label: 'Swipe down from the top right corner, then tap Screen Mirroring', title: 'Start from your iPhone', steps: ['Put the iPhone on the same Wi-Fi as this PC.', 'Swipe down from the top right corner of its screen.', 'Tap Screen Mirroring, the two overlapping rectangles.', 'Tap Pocketwide.'], after: 'Your iPhone then shows up here, and you press Start. If Windows asks about network access, choose Allow.' }
+};
+// Setup checks: name, ways, what to say and offer when it needs fixing. "note" means streaming still works.
+const CHECKS = [
+  { name: 'Windows version', on: 'cable wifi air', say: 'This Windows is too old. Run Windows Update.' },
+  { name: 'Graphics card', on: 'cable wifi air', say: 'Update the graphics driver.' },
+  { name: 'Video add-on', on: 'cable wifi air', note: 'air', say: 'Missing. Costs US$0.99 in the Microsoft Store.', small: 'Missing, but AirPlay works without it', fix: 'Get it' },
+  { name: 'Apple’s cable driver', on: 'cable', say: 'Comes with Apple’s free Apple Devices app.', fix: 'Get it' },
+  { name: 'Sound', on: 'cable wifi air', note: 'cable wifi air', small: 'No speakers found, so no sound' },
+  { name: 'Network connection', on: 'wifi air', say: 'Connect this PC to your home network.' },
+  { name: 'Windows Firewall', on: 'air', say: 'It blocks iPhones from reaching Pocketwide.', fix: 'Allow' },
+  { name: 'Plugged in', on: 'cable', phone: 1, say: 'Connect the iPhone with its cable.' },
+  { name: 'Unlocked and trusts this PC', on: 'cable wifi', phone: 1, say: 'Tap Trust on the iPhone.', fix: 'Show how', to: 'trust' },
+  { name: 'iOS 27 or later', on: 'cable wifi', phone: 1, say: 'Update it in Settings, General, Software Update.' },
+  { name: 'Developer Mode', on: 'cable wifi', phone: 1, say: 'It’s off. Turn it on in the iPhone’s settings.', fix: 'Show how', to: 'dev' },
+  { name: 'Apple’s developer files', on: 'cable wifi', phone: 1, note: 'cable wifi', small: 'Pocketwide adds them when you start' },
+  { name: 'Wi-Fi set up', on: 'wifi', phone: 1, say: 'Plug in the cable once to set it up.', fix: 'Show how', to: 'once' },
+  { name: 'Found on this Wi-Fi', on: 'wifi', phone: 1, say: 'Not on the same Wi-Fi as this PC.', fix: 'Show how', to: 'net' },
+  { name: 'Screen Mirroring', on: 'air', phone: 1, never: 1, small: 'Known once you pick Pocketwide on the iPhone' }
+];
+const PARTS = [
+  ['general', 'General', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'],
+  ['picture', 'Picture', 'M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4zM8 21h8'],
+  ['sound', 'Sound', 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9q2.600 3 0 6M18.500 6.500q5 5.500 0 11'],
+  ['controls', 'Controls', 'M4 6h16a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 18H4a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 4 6zM6.500 10h.1M10.200 10h.1M13.800 10h.1M17.500 10h.1M8 14h8'],
+  ['keys', 'Shortcut keys', 'M9 9h6v6H9zM9 9H6.500A2.500 2.500 0 1 1 9 6.500zM15 9V6.500A2.500 2.500 0 1 1 17.500 9zM15 15h2.500a2.500 2.500 0 1 1-2.500 2.500zM9 15v2.500A2.500 2.500 0 1 1 6.500 15z'],
+  ['shots', 'Screenshots', 'M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1zM12 16a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z'],
+  ['about', 'About', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.800v.1']
+];
+const KEYS = [['Fullscreen, or double-click the picture', 'F11'], ['Leave fullscreen', 'Esc'], ['Control the phone', 'F8'], ['Volume', '↑ ↓'], ['Mute', 'M'], ['Turn the picture', 'R'], ['Take a screenshot', 'S']];
+const DEFAULTS = { theme: 'auto', first: 'last', auto: false, called: 'Pocketwide', sharp: true, start: 'window', top: false, rate: false, vol: 100, muted: false, output: 'Same as Windows', hide: 3, grab: false, wheel: 'mouse', speed: 'normal', folder: 'Pictures' };
+class App extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { ...DEFAULTS, theme: p.dark ? 'dark' : p.theme ?? 'light', part: p.part ?? 'general', sure: '', done: '', way: p.way ?? 'cable', screen: p.screen ?? 'found', menu: p.open === 'menu', control: p.open === 'control', vol: 70, rate: p.open === 'menu', toast: p.open === 'control' ? 'Your mouse is now a finger. F8 to stop.' : '', dot: null, awake: true, checked: p.play ? 0 : 99, bad: p.bad ?? ['Video add-on', 'Developer Mode'], unplugged: !!p.unplugged, upright: (p.h ?? 640) > (p.w ?? 960) };
+  }
+  componentDidUpdate(old) {
+    const j = this.props.jump;
+    if (j && j !== old.jump) { this.stop(); this.setState({ screen: j.screen, way: j.way ?? this.state.way, part: j.part ?? this.state.part, sure: '', done: '', menu: false, control: false, toast: '', dot: null, awake: true }); this.tell(['live', 'lost', 'locked'].includes(j.screen) ? 'live' : 'home'); if (j.screen === 'live') this.wake(); if (j.screen === 'check') { this.setState({ unplugged: !!j.unplugged }); this.check(j.bad); } }
+    if (!this.props.play) for (const k of ['way', 'screen']) if (this.props[k] !== old[k]) this.setState({ [k]: this.props[k] });
+  }
+  componentWillUnmount() { this.stop(); clearTimeout(this.idle); clearTimeout(this.tt); }
+  stop() { clearTimeout(this.t); }
+  later(ms, s) { this.stop(); if (this.props.play) this.t = setTimeout(() => { this.setState(s); if (s.screen === 'live') { this.tell('live'); if (this.state.start === 'full') this.tell('full'); this.wake(); if (this.state.grab && this.state.way !== 'air') { this.setState({ control: true }); this.say('Your mouse is now a finger. F8 to stop.'); } } else if (s.screen === 'found' && this.state.auto) this.connect(); }, ms); }
+  tell(kind) { this.props.shape?.(kind); }
+  say(toast) { this.setState({ toast }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  wake() {
+    if (!this.props.play) return;
+    if (!this.state.awake) this.setState({ awake: true });
+    clearTimeout(this.idle); this.idle = setTimeout(() => this.setState({ awake: false }), this.state.hide * 1000);
+  }
+  check(result) { this.setState({ screen: 'check', checked: 0, bad: result ?? this.state.bad, menu: false }); this.step(); }
+  step() { this.stop(); if (this.props.play) this.t = setTimeout(() => { this.setState({ checked: this.state.checked + 1 }); if (this.state.checked < 15) this.step(); }, 110); }
+  look(way) { if (this.state.screen === 'check') return this.setState({ way }); this.setState({ way, screen: way === 'air' ? 'none' : 'search' }); this.later(way === 'air' ? 5000 : way === 'wifi' ? 1700 : 900, { screen: 'found' }); }
+  leave() { this.stop(); this.setState({ screen: 'found', menu: false, control: false, toast: '', dot: null }); this.tell('home'); }
+  connect() { this.setState({ screen: 'busy' }); this.later(1300, { screen: 'live', awake: true }); }
+  renderVals() {
+    const s = this.state, p = this.props, theme = p.theme ?? (p.dark ? 'dark' : s.theme), dark = theme === 'auto' ? !!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches : theme === 'dark', W = p.w ?? 960, H = p.h ?? 640;
+    const way = WAYS[s.way], wide = W >= 720, INK = '#17161A', PAPER = '#FFFFFF';
+    const live = ['live', 'lost', 'locked'].includes(s.screen), air = s.way === 'air';
+    const helpKey = s.screen === 'none' ? (air ? 'air' : s.way === 'wifi' ? 'net' : 'plug') : s.screen;
+    const help = !live && HELP[helpKey];
+    const stage = dark ? way.deep : way.bright, onStage = dark ? '#FFF8F2' : INK;
+    const has = s.screen === 'found' || s.screen === 'busy', busy = s.screen === 'busy';
+    const names = ['Apple’s app', 'Plug in', 'Trust', 'Developer Mode'];
+    const on = '#FFFFFF';
+    const oneRow = W >= 740, dockW = oneRow ? 720 : Math.min(W - 16, 360);
+    const roomy = H - (p.full ? 0 : 36) >= (oneRow ? 380 : 440);
+    const over = s.screen === 'lost' || s.screen === 'locked';
+    const tool = (name, icon, go, active, dim) => ({ name, icon, go, bg: active ? way.bright : 'transparent', fg: active ? INK : dim ? '#8F8B98' : '#fff' });
+    const flip = (k) => () => this.setState({ [k]: !this.state[k] });
+    const control = () => air ? this.say('AirPlay only sends picture and sound. Use Cable or Wi-Fi to control the phone.') : (this.setState({ control: !s.control, menu: false, dot: null }), this.say(s.control ? 'Control is off.' : 'Your mouse is now a finger. F8 to stop.'));
+    const isCheck = s.screen === 'check';
+    const soft = dark ? '#B3AFBC' : '#5E5B66', good = dark ? '#6BB8FF' : '#1F6FC4', warn = dark ? '#FFCB45' : '#C2300F';
+    const look = (k) => ({ k, word: { wait: 'Checking', unsure: 'Can’t tell yet', bad: 'Needs fixing', note: 'Good to know', ok: 'Ready' }[k],
+      fill: k === 'ok' ? good : k === 'bad' ? warn : 'transparent', edge: k === 'ok' ? good : k === 'bad' ? warn : soft, dash: k === 'wait' ? '4 4' : 'none',
+      ink: k === 'unsure' || k === 'note' ? soft : dark ? INK : '#fff', mark: { wait: 'M0 0', unsure: 'M7 11h8', note: 'M11 10.500v5M11 6.500v.1', bad: 'M11 6v6M11 15.500v.1', ok: 'M6.500 11.500l3 3 6-7' }[k] });
+    const results = (w) => CHECKS.map((c, i) => ({ c, i })).filter(({ c }) => c.on.includes(w)).map(({ c, i }) => {
+      const wrong = s.bad.includes(c.name);
+      const k = i >= s.checked ? 'wait' : c.never || (c.phone && s.unplugged) ? 'unsure' : !wrong ? 'ok' : (c.note ?? '').includes(w) ? 'note' : 'bad';
+      return { ...look(k), name: c.name, phone: !!c.phone, note: c.say, fix: c.fix ?? '', small: k === 'note' || c.never && k === 'unsure' ? c.small : '',
+        go: () => c.to ? this.setState({ screen: c.to }) : this.setState({ bad: s.bad.filter((x) => x !== c.name) }) };
+    });
+    const sum = (w) => { const r = results(w), n = r.filter((c) => c.k === 'bad').length; return r.some((c) => c.k === 'wait') ? ['wait', 'Checking…'] : n ? ['bad', `${n} ${n === 1 ? 'thing' : 'things'} to fix`] : r.some((c) => c.k === 'unsure') ? ['unsure', w === 'air' ? 'This PC is ready' : 'Plug in your iPhone to check'] : ['ok', 'Ready']; };
+    const all = isCheck ? results(s.way) : [], [state, summary] = isCheck ? sum(s.way) : ['', ''];
+    const fixes = all.filter((c) => c.k === 'bad'), unknown = all.some((c) => c.k === 'unsure');
+    const groups = isCheck ? [{ name: 'This PC', rows: all.filter((c) => !c.phone) }, { name: 'Your iPhone', rows: all.filter((c) => c.phone) }] : [];
+    const isSet = s.screen === 'settings', setStage = dark ? '#2B2930' : '#ECE9EF', setOn = dark ? '#FAF8F5' : INK, setOnInk = dark ? INK : PAPER, line2 = dark ? '#57545F' : '#C9C5CF', edge = dark ? '#8F8B98' : '#77737F', hair = dark ? '#34323A' : '#E7E5EA';
+    const setTheme = (v) => { this.setState({ theme: v }); this.tell('theme:' + v); };
+    const segs = (name, help, k, list) => ({ name, help, segs: list.map(([t, v]) => ({ name: t, on: s[k] === v, bg: s[k] === v ? setOn : 'transparent', fg: s[k] === v ? setOnInk : (dark ? '#FAF8F5' : INK), pick: () => this.setState({ [k]: v, done: '' }) })) });
+    const sw = (name, help, k) => ({ name, help, sw: true, on: s[k], go: flip(k), bg: s[k] ? setOn : 'transparent', edge: s[k] ? setOn : edge, knob: s[k] ? setOnInk : edge, side: s[k] ? 'flex-end' : 'flex-start' });
+    const act = (name, go, strong) => ({ name, go, bg: strong ? setOn : 'transparent', fg: strong ? setOnInk : setOn, edge: strong ? setOn : line2 });
+    const ask = (k, name, question, warn, verb, after, run) => s.sure === k ? { name: question, help: warn, acts: [act('Keep', () => this.setState({ sure: '' })), act(verb, () => { run(); this.setState({ sure: '', done: k }); }, true)] } : { name, help: s.done === k ? after : '', acts: [act(verb, () => this.setState({ sure: k, done: '' }))] };
+    const CARDS = {
+      general: () => [{ rows: [
+        { name: 'Theme', tiles: [['Light', 'light', '#FFFFFF', '#FF7A5C', '#C9C5CF', '#FFFFFF'], ['Dark', 'dark', '#17161A', '#54200F', '#57545F', '#17161A'], ['Match Windows', 'auto', '#FFFFFF', '#FF7A5C', '#C9C5CF', '#17161A']].map(([name, v, a, b, c, d]) => ({ name, a, b, c, d, half: v === 'auto', on: theme === v, edge: theme === v ? setOn : 'transparent', pick: () => setTheme(v) })) },
+        segs('Open with', '', 'first', [['Last used', 'last'], ['Cable', 'cable'], ['Wi-Fi', 'wifi'], ['AirPlay', 'air']]),
+        sw('Start by itself', 'When your iPhone is the only one found.', 'auto'),
+        { name: 'Name on your iPhone', help: 'Shown in Screen Mirroring, for AirPlay.', field: true, text: s.called, go: (e) => this.setState({ called: e.target.value.slice(0, 24) }) }] }],
+      picture: () => [{ rows: [
+        segs('Picture quality', s.sharp ? 'Sharpest. For Cable and good Wi-Fi.' : 'For when it stutters. Fast scenes look softer.', 'sharp', [['Best', true], ['Lighter', false]]),
+        segs('Start the stream in', '', 'start', [['A window', 'window'], ['Fullscreen', 'full']]),
+        sw('Keep window on top', 'Stays in front of other windows while you stream.', 'top'),
+        sw('Show frame rate', 'A small number in the corner of the picture.', 'rate')] }],
+      sound: () => [{ rows: [
+        { name: 'Volume', help: 'Only Pocketwide, not the rest of the PC.', slide: true },
+        sw('Mute', '', 'muted'),
+        { name: 'Play sound on', output: s.output, go: (e) => this.setState({ output: e.target.value }) }] }],
+      controls: () => [{ rows: [segs('Hide the buttons', 'The bar over the picture. Move the mouse to show it.', 'hide', [['Quickly', 1.5], ['Normal', 3], ['Slowly', 6]])] },
+        { title: 'Controlling the phone', help: 'Works with Cable and Wi-Fi.', rows: [
+          sw('Turn control on when a stream starts', '', 'grab'),
+          segs('Mouse wheel moves', '', 'wheel', [['Like on a PC', 'mouse'], ['Like a finger', 'finger']]),
+          segs('Scroll speed', '', 'speed', [['Slow', 'slow'], ['Normal', 'normal'], ['Fast', 'fast']])] }],
+      keys: () => [{ rows: KEYS.map(([name, key]) => ({ name, key, slim: true })) }, { rows: [{ name: 'While you control the phone', help: 'Your keys go to the iPhone. F8 and F11 still work here.' }] }],
+      shots: () => [{ rows: [
+        { name: 'Save screenshots in', help: s.folder, acts: [act('Open', () => {}), act('Change', () => this.setState({ folder: s.folder === 'Pictures' ? 'Desktop' : 'Pictures' }))] }] }],
+      about: () => [{ rows: [
+        { name: 'Log file', help: 'Send it along when you report a problem.', acts: [act('Open', () => {})] },
+        { name: 'Licences', help: 'The free software inside Pocketwide.', acts: [act('Show', () => {})] },
+        ask('forget', 'Forget paired iPhones', 'Forget all iPhones?', 'Wi-Fi then needs the cable once more.', 'Forget', 'No iPhones are paired now.', () => {}),
+        ask('reset', 'Reset all settings', 'Reset every setting?', 'Your iPhones stay paired.', 'Reset', 'All settings are back to normal.', () => { this.setState({ ...DEFAULTS }); this.tell('theme:auto'); })] }]
+    };
+    const dress = (r, i, card) => ({ ...r, min: r.slim ? 52 : 68, pad: r.slim ? '5px 0' : '11px 0', basis: r.tiles ? '100%' : r.sw || r.acts ? '120px' : r.key ? '120px' : '190px', top: i || card.title ? `1px solid ${hair}` : '0' });
+    const secs = !isSet ? [] : PARTS.filter(([k]) => !wide || k === s.part).map(([k, name]) => ({ name, about: k === 'about', cards: CARDS[k]().map((c) => ({ ...c, rows: c.rows.map((r, i) => dress(r, i, c)) })) }));
+    const pics = {}; for (const k of ['pPlug', 'pTrust', 'pDev', 'pAir', 'pLock', 'pGet', 'pNet']) pics[k] = !!help && help.pic === k;
+    return {
+      W, H, wide, bar: !p.full, radius: p.full || p.rounded === false ? 0 : 10,
+      rail: dark ? INK : PAPER, ink: dark ? '#FAF8F5' : INK, soft: dark ? '#B3AFBC' : '#5E5B66',
+      stage, onStage, accent: way.bright, card: dark ? INK : PAPER, cardInk: dark ? '#FAF8F5' : INK, cardSoft: dark ? '#B3AFBC' : '#5E5B66',
+      btn: dark ? way.bright : INK, btnInk: dark ? INK : PAPER,
+      artInk: dark ? way.bright : INK, artOff: dark ? '#17161A' : '#3A3840', artShade: dark ? 'rgba(255,255,255,.25)' : 'rgba(23,22,26,.45)', artWhite: dark ? '#FFF8F2' : PAPER, phoneBg: '#EFEDF1',
+      pickDir: wide ? 'row' : 'column', railW: wide ? '290px' : '100%', railPad: wide ? '22px 0 22px 20px' : '4px 12px 0', waysDir: wide ? 'column' : 'row', waysGap: wide ? 6 : 4,
+      wayFlex: wide ? 'none' : '1', wayMin: wide ? 92 : 52, wayGap: wide ? 14 : 7, wayPad: wide ? '12px 14px 12px 16px' : '6px 4px', wayRad: wide ? '18px 0 0 18px' : '16px 16px 0 0', wayIcon: wide ? 32 : 20, wayName: wide ? 20 : 16, wayJust: wide ? 'flex-start' : 'center',
+      stagePad: wide ? '26px 36px 30px' : '16px 20px 22px', h1: wide ? 32 : 26,
+      ways: Object.entries(WAYS).map(([k, w]) => { const sel = k === s.way; return { ...w, on: sel, bg: sel ? stage : 'transparent', fg: sel ? onStage : (dark ? '#FAF8F5' : INK), sub: sel ? onStage : (dark ? '#B3AFBC' : '#5E5B66'), pick: () => this.look(k), ...(isCheck ? (([t, line]) => ({ about: line, icon: { wait: 'M16 5a11 11 0 1 0 11 11', ok: 'M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM11 16.500l3.500 3.500 7-8', bad: 'M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM16 10v7M16 21.500v.1', unsure: 'M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM11 16h10' }[t] }))(sum(k)) : {}) }; }),
+      isCheck, groups, openCheck: () => this.check(), narrowCheck: !wide && !busy, line2, hair, tall: H >= 610,
+      isSet, secs, setStage, setOn, narrow: !wide, setH: wide ? 32 : 24, segPad: wide ? 14 : 9, setPad: wide ? '26px 36px 30px' : '20px 16px 24px', setRailPad: wide ? '14px 0 22px 20px' : '2px 12px', pickNav: wide ? 'column' : 'row', navAlign: wide ? 'stretch' : 'center', backGap: wide ? 10 : 0,
+      setNav: PARTS.map(([k, name, icon]) => ({ name, icon, on: k === s.part, bg: k === s.part ? setStage : 'transparent', pick: () => this.setState({ part: k, sure: '', done: '' }) })),
+      openSet: () => { this.stop(); this.setState({ screen: 'settings', part: 'general', sure: '', done: '' }); }, closeSet: () => { this.setState({ screen: 'found' }); },
+      fixes, hasFixes: fixes.length > 0, checkCols: wide ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      checkTitle: state === 'ok' ? 'Ready to stream' : state === 'unsure' ? 'This PC is ready' : summary,
+      checkLine: state === 'wait' ? 'This takes a few seconds.' : state === 'ok' ? `Everything passed for ${way.name}. How smooth it runs shows once you stream.` : unknown ? (air ? 'The rest is known once you pick Pocketwide in Screen Mirroring.' : 'Plug in your iPhone to check the rest.') : `Then you can stream with ${way.name}.`,
+      doneName: state === 'ok' ? 'Choose your phone' : 'Back to phone list', doneCheck: () => { this.stop(); this.setState({ screen: 'found' }); },
+      isPick: !live && !isSet, isLive: live, isSetup: !!help, showList: !live && !help && !isCheck && !isSet, isBusy: busy, hasPhone: has, noPhone: !has,
+      artCable: s.way === 'cable', artWifi: s.way === 'wifi', artAir: air && has,
+      cablePath: has ? 'M99 262C99 300 210 292 222 244S232 200 250 200' : 'M36 280C120 296 206 290 222 244S232 200 250 200', plugX: has ? 87 : 14, plugY: has ? 238 : 266,
+      artLabel: has ? 'Your phone, connected to this PC' : 'An empty outline where your phone will appear',
+      title: help ? help.title : busy ? 'Starting…' : s.screen === 'search' ? 'Looking for your iPhone…' : 'Your iPhone is here',
+      line: s.screen === 'search' ? (s.way === 'wifi' ? 'Keep it unlocked and on the same Wi-Fi as this PC.' : 'Plug it in and unlock it.') : busy ? 'Keep the iPhone unlocked.' : '',
+      phones: s.screen === 'found' ? [{ name: 'My iPhone', about: way.found }] : [],
+      connect: () => this.connect(), cancel: () => this.leave(),
+      stages: help && help.stage != null && s.way === 'cable' ? names.map((name, i) => ({ name, weight: i === help.stage ? 700 : 500, bar: i <= help.stage ? (dark ? way.bright : INK) : (dark ? 'rgba(255,255,255,.22)' : 'rgba(23,22,26,.22)') })) : null,
+      steps: help ? help.steps.map((t, i) => ({ t, n: i + 1 })) : [], action: help ? help.action : '', after: help ? help.after ?? 'This page moves on by itself when it’s done.' : '',
+      next: () => this.setState({ screen: 'found' }), showPic: W >= 900, picPhone: !!help && help.pic !== 'pGet', frameH: pics.pPlug ? 300 : 400, screenH: pics.pPlug ? 280 : 380, picLabel: help ? help.label : '', ...pics,
+      touch: (e) => { if (!s.control) { if (s.menu) this.setState({ menu: false }); return; } const r = e.currentTarget.getBoundingClientRect(), k = r.width / e.currentTarget.offsetWidth || 1; this.setState({ dot: [(e.clientX - r.left) / k, (e.clientY - r.top) / k] }); },
+      stay: (e) => e.stopPropagation(), wake: () => this.wake(),
+      picDim: over ? .28 : 1, over, asleep: s.screen === 'locked' && H >= 400, cutOff: s.screen === 'lost' && H >= 400, overTitle: s.screen === 'lost' ? 'Connection lost' : 'Your iPhone is locked', overText: s.screen === 'lost' ? (s.way === 'cable' ? 'Check the cable. The picture comes back by itself.' : 'Check the Wi-Fi. The picture comes back by itself.') : 'Unlock it to keep going.',
+      dot: s.dot && s.control, dotX: s.dot ? s.dot[0] : 0, dotY: s.dot ? s.dot[1] : 0,
+      rate: s.rate && !over, toast: over ? '' : s.toast, side: s.control && !over, roomy, closeMenu: () => this.setState({ menu: false }), dock: !s.control && !over && (s.menu ? roomy : s.awake), menu: s.menu && !over,
+      toggleControl: (e) => { e.stopPropagation(); control(); }, home: (e) => { e.stopPropagation(); this.say('Goes to the iPhone’s Home Screen.'); }, leave: () => this.leave(),
+      menuR: Math.max(W < 330 ? 4 : 8, (W - dockW) / 2), menuB: !roomy ? 6 : oneRow ? 86 : 146, dockW, dockDir: oneRow ? 'row' : 'column', toolFlex: oneRow ? '0 0 68px' : '1',
+      hasQuality: !air, isAir: air,
+      quality: [['Best', true], ['Lighter', false]].map(([name, v]) => ({ name, on: s.sharp === v, bg: s.sharp === v ? way.bright : 'transparent', fg: s.sharp === v ? INK : on, pick: () => this.setState({ sharp: v }) })),
+      qualityHint: s.sharp ? 'Sharpest picture, for the cable and good Wi-Fi.' : 'Use this when the picture stutters. Fast scenes look softer.',
+      toggles: [['Keep window on top', 'top'], ['Show frame rate', 'rate']].map(([name, k]) => ({ name, on: s[k], bg: s[k] ? way.bright : '#57545F', knob: s[k] ? INK : '#fff', side: s[k] ? 'flex-end' : 'flex-start', flip: flip(k) })),
+      vol: s.muted ? 0 : s.vol, setVol: (e) => this.setState({ vol: +e.target.value, muted: false }), mute: flip('muted'), muteLabel: s.muted ? 'Sound on' : 'Mute',
+      volIcon: s.muted || !s.vol ? 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5' : 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9q2.600 3 0 6M18.500 6.500q5 5.500 0 11',
+      tools: [
+        tool('Control', 'M5 3l14 8-6.200 1.800L10 19z', control, false, air),
+        tool('Turn', 'M4 12a8 8 0 0 1 13.700-5.700L20 8.500M20 3.500v5h-5M20 12a8 8 0 0 1-13.700 5.700L4 15.500M4 20.500v-5h5', () => { this.tell('turn'); }),
+        tool('Photo', 'M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1zM12 16a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z', () => this.say(`Screenshot saved in ${s.folder}.`)),
+        tool('Settings', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', flip('menu'), s.menu),
+        tool(p.full ? 'Window' : 'Fullscreen', p.full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', () => this.tell('full'))
+      ]
+    };
+  }
+}
+class Main extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'home', up: false, full: false, theme: 'auto', size: null, jump: null }; this.shape = this.shape.bind(this); }
+  shape(k) {
+    if (k.startsWith('theme:')) return this.setState({ theme: k.slice(6) });
+    if (k === 'full') this.setState({ full: !this.state.full });
+    else if (k === 'turn') this.setState({ up: !this.state.up, size: null });
+    else this.setState({ kind: k, size: null, full: false });
+  }
+  base() { const s = this.state; return s.kind === 'home' ? [960, 640] : s.up ? [336, 764] : [1040, 516]; }
+  renderVals() {
+    const s = this.state, dark = s.theme === 'auto' ? !!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches : s.theme === 'dark', [w, h] = s.full ? [1280, 900] : s.size ?? this.base();
+    const j = (name, screen, way, more) => ({ name, go: () => this.setState({ jump: { screen, way: way ?? undefined, ...more }, size: null }) });
+    return {
+      w, h, x: Math.round((1280 - w) / 2), y: s.full ? 0 : Math.max(16, Math.round((828 - h) / 2)), full: s.full, canSize: !s.full, theme: s.theme, jump: s.jump, shape: this.shape,
+      desk: '#4B4853', flip: () => this.setState({ theme: dark ? 'light' : 'dark' }), themeName: dark ? 'Light theme' : 'Dark theme',
+      grab: (e) => { e.preventDefault(); this.from = [e.clientX, e.clientY, w, h]; },
+      drag: (e) => { const f = this.from; if (!f) return; const min = s.kind === 'home' ? [340, 560] : [320, 276]; this.setState({ size: [Math.round(Math.min(1240, Math.max(min[0], f[2] + (e.clientX - f[0]) * 2 / this.props.k))), Math.round(Math.min(800, Math.max(min[1], f[3] + (e.clientY - f[1]) * 2 / this.props.k)))] }); },
+      drop: () => { this.from = null; },
+      jumps: [j('Phone found', 'found', 'cable'), j('Settings', 'settings', null, { part: 'general' }), j('Setup check: problems', 'check', 'cable', { bad: ['Video add-on', 'Developer Mode'] }), j('All passed', 'check', 'cable', { bad: [] }), j('No phone yet', 'check', 'cable', { bad: [], unplugged: true }), j('Searching', 'search', 'wifi'), j('Apple’s app', 'app', 'cable'), j('Plug in', 'plug', 'cable'), j('Trust', 'trust', 'cable'), j('Developer Mode', 'dev', 'cable'), j('Video add-on', 'video', 'cable'), j('Not on Wi-Fi', 'net', 'wifi'), j('Playing', 'live'), j('Locked', 'locked'), j('Connection lost', 'lost')]
+    };
+  }
+}
+const fit = document.getElementById('fit'), root = ReactDOM.createRoot(fit);
+const size = () => {
+  const k = Math.min(innerWidth / 1280, innerHeight / 900, 1.25);
+  fit.style.transform = `scale(${k})`;
+  root.render(h(Main, { k }));
+};
+addEventListener('resize', size);
+size();
+}
+</script>
+</body>
+</html>

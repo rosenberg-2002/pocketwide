@@ -1,0 +1,40 @@
+[package]
+name = "pocketwide"
+version = "0.1.0-beta"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[dependencies]
+# Pinned: idevice changes its API in point releases.
+idevice = { version = "=0.1.68", default-features = false, features = [
+    "ring", "amfi", "usbmuxd", "core_device_proxy", "tunnel_tcp_stack",
+    "rsd", "display_stream", "tss", "cryptexd", "springboardservices", "remote_pairing", "pair",
+] }
+aes = "0.8"
+ctr = "0.9"
+ed25519-dalek = "2"
+plist = "1.8"
+rand = "0.8"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "sync", "io-util"] }
+uuid = { version = "1", features = ["v4"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[dependencies.windows-numerics]
+version = "0.3"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Imaging", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D10",
+    "Win32_Graphics_Direct3D11", "Win32_Graphics_Direct3D_Fxc", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_MediaFoundation",
+    "Win32_Graphics_Dwm", "Win32_NetworkManagement_Dns", "Win32_NetworkManagement_WindowsFirewall", "Win32_System_Ole", "Win32_System_Registry", "Win32_Networking_WinSock", "Win32_System_IO", "Win32_Security", "Win32_System_Com", "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader", "Win32_System_Power", "Win32_System_Threading",
+    "Win32_System_Variant", "Win32_System_SystemInformation", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+strip = true
