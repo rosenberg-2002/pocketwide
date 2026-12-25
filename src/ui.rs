@@ -52,7 +52,7 @@ pub enum Page {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Act {
     Way(Way), Device(u8), Back, Link, OpenLog, Check, Again, Fix(u8),
-    Settings, Close, Part(u8), Pick(Pick, u8), Name, OpenShots, PickShots, Licences, Forget, Reset, Keep, Sure,
+    Settings, Close, Part(u8), Pick(Pick, u8), Name, OpenShots, PickShots, Licences, Report, Versions, Forget, Reset, Keep, Sure,
     Mute, Volume, Control, Homescreen, Turn, Shot, Menu, CloseMenu, Sharp, Light, Top, Speed, Full,
 }
 
@@ -591,6 +591,8 @@ fn card(p: &mut Sheet, x: f32, y: f32, w: f32, i: u8, d: &Device) -> f32 {
 }
 
 pub const APPLE_APP: &str = "ms-windows-store://pdp/?productid=9NP83LWLPZ9K";
+/// Where Windows N gets its video support.
+pub const WINDOWS_PARTS: &str = "ms-settings:optionalfeatures";
 pub const HEVC: &str = "ms-windows-store://pdp/?productid=9NMZLZ57R3T7";
 
 /// Stands for the name this PC has on the iPhone, which can be changed.
@@ -653,6 +655,11 @@ pub fn advice(t: &Trouble) -> Help {
             "Turn off any VPN on both.",
             "Still nothing? Plug in the cable for a moment.",
         ]),
+        Trouble::NoDecoder if crate::mf::missing() => Help { link: Some(("Open Windows settings", WINDOWS_PARTS)), after: "Then open Pocketwide again.", ..help(None, Pic::Get, "Add video support to Windows", &[
+            "This edition of Windows (its name ends in N) comes without video support. Microsoft offers it for free.",
+            "In Optional features, press “View features” or “Add a feature”.",
+            "Find “Media Feature Pack”, add it, and restart the PC.",
+        ]) },
         Trouble::NoDecoder => Help { link: Some(("Open Microsoft Store", HEVC)), ..help(None, Pic::Get, "Add video support to Windows", &[
             "Windows needs “HEVC Video Extensions” to show the iPhone’s picture. This PC doesn’t have it yet.",
             "Get it from the Microsoft Store. Microsoft charges US$0.99 or similar.",

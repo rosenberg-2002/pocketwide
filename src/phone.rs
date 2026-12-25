@@ -42,6 +42,14 @@ fn err<E: std::fmt::Debug>(what: &str) -> impl Fn(E) -> String + '_ {
     move |e| format!("{what}: {:.400}", format!("{e:?}"))
 }
 
+/// For what the phone answers at once or, when it is locked or restarting, never.
+async fn soon<T, E: std::fmt::Debug>(what: &str, f: impl Future<Output = Result<T, E>>) -> Result<T, String> {
+    match tokio::time::timeout(Duration::from_secs(20), f).await {
+        Ok(r) => r.map_err(err(what)),
+        Err(_) => Err(format!("{what}: the iPhone did not answer")),
+    }
+}
+
 /// What the person has to do before mirroring can go on. The window explains each one.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Trouble {
@@ -120,7 +128,7 @@ impl Phone {
             let dev = cable?;
             prepare(&dev, tell).await?;
             log("usb tunnel");
-            let proxy = CoreDeviceProxy::connect(&over_cable(&dev)?).await.map_err(err("USB tunnel"))?;
+            let proxy = soon("USB tunnel", CoreDeviceProxy::connect(&over_cable(&dev)?)).await?;
             let port = proxy.tunnel_info().server_rsd_port;
             (proxy.create_software_tunnel().map_err(err("tunnel"))?, port, None)
         };
@@ -129,23 +137,24 @@ impl Phone {
         let rsd = handshake(&mut adapter, rsd_port).await?;
         let mut phone = Self { adapter, rsd, rsd_port, _control: control };
         // A locked phone leaves later calls unanswered instead of refusing them.
-        if phone.locked().await? {
+        if soon("status", phone.locked()).await? {
             return Err(Trouble::Locked);
         }
         tell(Step::Busy("Opening your iPhone's screen"));
-        tokio::time::timeout(Duration::from_secs(180), phone.ensure_ddi(tell))
-            .await
-            .map_err(|_| "the iPhone did not answer in time".to_string())??;
+        phone.ensure_ddi(tell).await?;
         Ok(phone)
     }
 
     /// Width and height of the phone's display, upright.
     pub async fn display(&mut self) -> Option<(u32, u32)> {
-        let mut lockdown = LockdownClient::connect_rsd(&mut self.adapter, &mut self.rsd).await.ok()?;
-        let mut get = async |k| {
-            lockdown.get_value(Some(k), Some("com.apple.mobile.iTunes")).await.ok()?.as_unsigned_integer()
+        let ask = async {
+            let mut lockdown = LockdownClient::connect_rsd(&mut self.adapter, &mut self.rsd).await.ok()?;
+            let mut get = async |k| {
+                lockdown.get_value(Some(k), Some("com.apple.mobile.iTunes")).await.ok()?.as_unsigned_integer()
+            };
+            Some((get("ScreenWidth").await? as u32, get("ScreenHeight").await? as u32))
         };
-        Some((get("ScreenWidth").await? as u32, get("ScreenHeight").await? as u32))
+        tokio::time::timeout(Duration::from_secs(20), ask).await.ok()?
     }
 
     async fn locked(&mut self) -> Result<bool, String> {
@@ -159,7 +168,7 @@ impl Phone {
             return Ok(());
         }
         log("installed ddi");
-        if installed_ddi(&mut self.adapter, &mut self.rsd).await.map_err(err("cryptexd"))?.is_none() {
+        if soon("cryptexd", installed_ddi(&mut self.adapter, &mut self.rsd)).await?.is_none() {
             tell(Step::Busy("First time only: downloading Apple's screen tool (20 MB)"));
             let files = tokio::task::spawn_blocking(ddi_files).await.map_err(err("download"))?;
             let [manifest, image, trustcache, info, root_hash] = files?;
@@ -170,7 +179,10 @@ impl Phone {
                 .map_err(err("build identity"))?
                 .clone();
             let assets = Cryptex1Assets::from_parts(image, trustcache, info, root_hash, identity);
-            install_ddi(&mut self.adapter, &mut self.rsd, &assets).await.map_err(err("install"))?;
+            let done = tokio::time::timeout(Duration::from_secs(180), install_ddi(&mut self.adapter, &mut self.rsd, &assets)).await;
+            done.map_err(|_| "install: the iPhone did not answer in time".to_string())
+                .and_then(|r| r.map_err(err("install")))
+                .inspect_err(|_| drop_old_ddi())?;
         }
         log("fresh handshake");
         // The service only shows up in a fresh handshake.
@@ -226,9 +238,7 @@ impl Phone {
         mut on_audio: impl FnMut(&[u8]),
     ) -> Result<(), String> {
         log("display service");
-        let mut client = DisplayServiceClient::connect_rsd(&mut self.adapter, &mut self.rsd)
-            .await
-            .map_err(err("display service"))?;
+        let mut client = soon("display service", DisplayServiceClient::connect_rsd(&mut self.adapter, &mut self.rsd)).await?;
         log("bind udp");
         let audio = self.adapter.bind_udp(0).await.map_err(err("udp"))?;
         let video = self.adapter.bind_udp(0).await.map_err(err("udp"))?;
@@ -246,23 +256,17 @@ impl Phone {
         // Sound first: it opens the session that the video joins.
         let offer = build_screen_audio_offer(&id(), &me).map_err(err("audio offer"))?;
         log("start sound");
-        let answer = client
-            .start_media_stream(build_start_audio_parameters(
-                &host, audio.local_port(), &peer, 50000, offer, CLIENT_FEATURES, session,
-            ))
-            .await
-            .map_err(err("start sound"))?;
+        let answer = soon("start sound", client.start_media_stream(build_start_audio_parameters(
+            &host, audio.local_port(), &peer, 50000, offer, CLIENT_FEATURES, session,
+        ))).await?;
         let audio_rtcp = Rtcp::from(&answer);
         let ssrc = uuid::Uuid::new_v4().as_u128() as u32;
         let offer = build_screen_video_offer(&id(), &me, ssrc).map_err(err("video offer"))?;
         let offer = if sharp { high_bitrate(&offer)? } else { offer };
         log("start video");
-        let answer = client
-            .start_media_stream(build_start_video_parameters(
-                &host, video.local_port(), &peer, 50001, offer, CLIENT_FEATURES, 1, session,
-            ))
-            .await
-            .map_err(err("start video"))?;
+        let answer = soon("start video", client.start_media_stream(build_start_video_parameters(
+            &host, video.local_port(), &peer, 50001, offer, CLIENT_FEATURES, 1, session,
+        ))).await?;
         let video_rtcp = Rtcp::from(&answer);
         log("receiving");
         let mut depack = HevcDepacketizer::new();
@@ -550,7 +554,12 @@ async fn wifi_key(id: &str) -> Option<RpPairingFile> {
 pub fn log(what: &str) {
     use std::io::Write as _;
     static FILE: LazyLock<Option<Mutex<std::fs::File>>> =
-        LazyLock::new(|| std::fs::File::create(data_dir().ok()?.join("log.txt")).ok().map(Mutex::new));
+        LazyLock::new(|| {
+            let path = data_dir().ok()?.join("log.txt");
+            // People open the app again before they report what went wrong.
+            let _ = std::fs::rename(&path, path.with_file_name("log-before.txt"));
+            std::fs::File::create(path).ok().map(Mutex::new)
+        });
     static START: LazyLock<Instant> = LazyLock::new(Instant::now);
     let line = format!("{:8.2} {what}", START.elapsed().as_secs_f32());
     println!("{line}");
@@ -582,11 +591,11 @@ async fn sign_in(addr: SocketAddr, mut file: RpPairingFile) -> Option<Control> {
 /// iOS refuses the cable's tunnel over Wi-Fi, so ask the pairing service for its own.
 async fn wifi_tunnel(addr: IpAddr, control: &mut Control) -> Result<(Adapter, u16), String> {
     log("wifi listener");
-    let port = control.create_tcp_listener().await.map_err(err("Wi-Fi tunnel"))?;
-    let data = tokio::net::TcpStream::connect((addr, port)).await.map_err(err("Wi-Fi tunnel connection"))?;
+    let port = soon("Wi-Fi tunnel", control.create_tcp_listener()).await?;
+    let data = soon("Wi-Fi tunnel connection", tokio::net::TcpStream::connect((addr, port))).await?;
     data.set_nodelay(true).map_err(err("nodelay"))?;
     ack_at_once(&data);
-    let tunnel = connect_tls_psk_tunnel_native(data, control.encryption_key()).await.map_err(err("Wi-Fi tunnel"))?;
+    let tunnel = soon("Wi-Fi tunnel", connect_tls_psk_tunnel_native(data, control.encryption_key())).await?;
     let ip = |a: &str| a.parse::<IpAddr>().map_err(err("tunnel address"));
     let (ours, theirs) = (ip(&tunnel.info.client_address)?, ip(&tunnel.info.server_address)?);
     let (mtu, port) = (tunnel.info.mtu as usize, tunnel.info.server_rsd_port);
@@ -617,13 +626,16 @@ pub fn data_dir() -> Result<PathBuf, String> {
 }
 
 async fn handshake(adapter: &mut AdapterHandle, port: u16) -> Result<RsdHandshake, String> {
-    let s = adapter.connect(port).await.map_err(err("RSD connect"))?;
-    RsdHandshake::new(s).await.map_err(err("RSD handshake"))
+    let s = soon("RSD connect", adapter.connect(port)).await?;
+    soon("RSD handshake", RsdHandshake::new(s)).await
 }
 
 /// The five image files, downloaded once. The phone itself checks
 /// Apple's signature on them, so a tampered download is refused there.
 fn ddi_files() -> Result<[Vec<u8>; 5], Trouble> {
+    // A download goes on after Back, and Start again must not write into the same files.
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let dir = data_dir()?.join("ddi");
     std::fs::create_dir_all(&dir).map_err(err("ddi folder"))?;
     let mut out: [Vec<u8>; 5] = Default::default();
@@ -634,7 +646,8 @@ fn ddi_files() -> Result<[Vec<u8>; 5], Trouble> {
         if !path.exists() {
             const NO_CONSOLE: u32 = 0x0800_0000;
             let ok = std::process::Command::new("curl.exe").creation_flags(NO_CONSOLE)
-                .args(["-sSfL", "--retry", "3", "-o"]).arg(&tmp).arg(format!("{DDI_URL}/{name}"))
+                // Slow is fine, but not standing still for half a minute.
+                .args(["-sSfL", "--retry", "3", "--connect-timeout", "20", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&tmp).arg(format!("{DDI_URL}/{name}"))
                 .status().map_err(err("curl"))?.success();
             if !ok { return Err(Trouble::Download) }
             std::fs::rename(&tmp, &path).map_err(err("save"))?;
@@ -642,6 +655,17 @@ fn ddi_files() -> Result<[Vec<u8>; 5], Trouble> {
         *data = std::fs::read(&path).map_err(err("read ddi"))?;
     }
     Ok(out)
+}
+
+/// After the iPhone refused the files: a newer iOS may need newer ones. Those of today stay, or
+/// each try would download them again.
+fn drop_old_ddi() {
+    let Ok(dir) = data_dir().map(|d| d.join("ddi")) else { return };
+    let made = dir.join("Image.dmg").metadata().and_then(|m| m.modified());
+    if made.is_ok_and(|t| t.elapsed().is_ok_and(|e| e > Duration::from_secs(24 * 3600))) {
+        log("getting the files again next time");
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }
 
 /// Asks for AVConference's "nearby" mode. The default screen-sharing mode (5) is capped at

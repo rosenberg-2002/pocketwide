@@ -160,7 +160,8 @@ Controls: choice buttons 40 high in a 3 padded track, radius 13. Switch 52 x 30,
 | | Scroll speed | Normal, Slow, Fast. Shown as Slow, Normal, Fast | |
 | Screenshots | Save screenshots in | Open, Change (Windows folder picker) | the folder's path, shortened in the middle |
 | About | Peek 84, "Pocketwide" and the version, "Free and open source" | | |
-| | Log file | Open | Send it along when you report a problem. |
+| | New versions | Open the page | Pocketwide doesn’t look for them by itself. |
+| | Report a problem | Log file, Report | On GitHub. Add the log file to it. |
 | | Licences | Show | The free software inside Pocketwide. |
 | | Forget paired iPhones | Forget | |
 | | Reset all settings | Reset | |

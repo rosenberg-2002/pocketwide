@@ -235,9 +235,15 @@ impl Audio {
                 let _ = AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut 0);
             }
             // The other owner of the queue is the `Audio`: stop when it is gone.
+            let mut said = String::new();
             while Arc::strong_count(&q) > 1 {
                 // Ends when the output device changes (headset plugged in or out): use the new one.
-                if let Err(e) = play(&q, rate as u32) { crate::phone::log(&format!("sound output: {e}; trying again")) }
+                if let Err(e) = play(&q, rate as u32) {
+                    let e = format!("sound output: {e}; trying again");
+                    // A PC without speakers would fill the log.
+                    if e != said { crate::phone::log(&e) }
+                    said = e;
+                }
                 std::thread::sleep(Duration::from_millis(300));
             }
         });

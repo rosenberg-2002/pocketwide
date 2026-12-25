@@ -142,6 +142,8 @@ impl Drop for Server {
     }
 }
 
+const SILENCE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 15 });
+
 struct Conn {
     peer: String,
     fairplay: FairPlay,
@@ -192,7 +194,19 @@ impl Inner {
             keys: None,
             model: String::new(),
         };
-        while let Some(req) = crate::airplay::rtsp::read(&mut r).await {
+        loop {
+            // While it mirrors, a phone says something every two seconds. One that left the Wi-Fi or
+            // ran out of battery does not say goodbye. UxPlay waits as long.
+            let req = match tokio::time::timeout(SILENCE, crate::airplay::rtsp::read(&mut r)).await {
+                Ok(Some(req)) => req,
+                Ok(None) => break,
+                Err(_) => {
+                    let s = self.streams.lock().unwrap();
+                    if s.mirror.is_none() || s.client.as_ref() != Some(&ip) { continue }
+                    say!("airplay: the phone went silent");
+                    break;
+                }
+            };
             let (status, extra, body) = self.dispatch(&mut conn, &req).await;
             if req.url != "/feedback" {
                 // An rtsp:// address holds this PC's.
@@ -486,3 +500,44 @@ async fn ntp_requests(sock: UdpSocket, peer: &str, port: u16) {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Left(Mutex<bool>);
+    impl Sink for Left {
+        fn phone(&self, name: Option<String>) { *self.0.lock().unwrap() = name.is_none() }
+        fn busy(&self) -> bool { false }
+        fn config(&self, _: Vec<u8>, _: bool) {}
+        fn frame(&self, _: Vec<u8>) {}
+        fn audio(&self, _: Vec<u8>) {}
+    }
+
+    #[tokio::test]
+    async fn a_phone_that_goes_silent_is_let_go_only_while_it_mirrors() {
+        let dir = std::env::temp_dir().join(format!("pocketwide-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sink = Arc::new(Left(Mutex::new(false)));
+        let inner = Arc::new(Inner {
+            id: Identity::load(&dir),
+            cfg: Config { name: "Test".into(), hevc: true, data_dir: dir.clone() },
+            sink: sink.clone(),
+            streams: Mutex::default(),
+        });
+        let _ = std::fs::remove_dir_all(dir);
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let _phone = TcpStream::connect(listener.local_addr().unwrap()).await.unwrap();
+        let (stream, peer) = listener.accept().await.unwrap();
+        let talk = tokio::spawn(inner.clone().rtsp(stream, peer));
+        tokio::time::sleep(SILENCE * 3 / 2).await;
+        assert!(!talk.is_finished(), "one that only looks around may be silent");
+        {
+            let mut s = inner.streams.lock().unwrap();
+            s.client = Some(peer.ip().to_string());
+            s.mirror = Some(tokio::spawn(std::future::pending::<()>()).abort_handle());
+        }
+        tokio::time::timeout(SILENCE * 3, talk).await.expect("still waits").unwrap();
+        assert!(*sink.0.lock().unwrap() && inner.streams.lock().unwrap().client.is_none());
+    }
+}

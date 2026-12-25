@@ -101,7 +101,9 @@ impl Settings {
 
     pub fn save(&self) {
         if let Ok(d) = data_dir() {
-            let _ = std::fs::write(d.join("settings.txt"), self.write());
+            // Whole or not at all, also when the PC goes off right now.
+            let new = d.join("settings.new");
+            let _ = std::fs::write(&new, self.write()).and_then(|_| std::fs::rename(new, d.join("settings.txt")));
         }
     }
 

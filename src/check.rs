@@ -8,7 +8,7 @@ use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_FEATURE_L
 use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_NV12;
 use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eConsole, eRender};
-use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_NOSOCKET, MFStartup};
+use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_NOSOCKET};
 use windows::Win32::NetworkManagement::WindowsFirewall::{INetFwPolicy2, NET_FW_PROFILE_TYPE2, NetFwPolicy2};
 use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx};
 use windows::Win32::System::Registry::*;
@@ -182,7 +182,7 @@ pub async fn run(set: impl Fn(usize, Found) + Send + Sync + Clone + 'static) {
 fn this_pc(set: &impl Fn(usize, Found)) {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        let _ = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
+        let _ = crate::mf::MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
     }
     // 1809: the first with everything the app calls.
     set(WINDOWS, (match build() { None => Unsure, Some(b) if b < 17763 => Bad, _ => Ok }, ""));
@@ -191,7 +191,11 @@ fn this_pc(set: &impl Fn(usize, Found)) {
         Some(false) => (Note, "It can’t decode this video by itself, so it may stutter"),
         None => (Bad, ""),
     });
-    set(VIDEO, (if crate::video::has_decoder() { Ok } else { Bad }, ""));
+    set(VIDEO, match crate::video::has_decoder() {
+        true => (Ok, ""),
+        false if crate::mf::missing() => (Bad, "Add Windows’ free Media Feature Pack first."),
+        false => (Bad, ""),
+    });
     let speakers = unsafe {
         CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL).and_then(|e| e.GetDefaultAudioEndpoint(eRender, eConsole))
     };
@@ -203,7 +207,7 @@ fn this_pc(set: &impl Fn(usize, Found)) {
     set(FIREWALL, firewall());
 }
 
-fn build() -> Option<u32> {
+pub fn build() -> Option<u32> {
     windows::core::link!("ntdll.dll" "system" fn RtlGetVersion(v: *mut OSVERSIONINFOW) -> i32);
     let mut v = OSVERSIONINFOW { dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32, ..Default::default() };
     (unsafe { RtlGetVersion(&mut v) } == 0).then_some(v.dwBuildNumber)

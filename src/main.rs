@@ -8,6 +8,7 @@ mod art;
 mod audio;
 mod check;
 mod control;
+mod mf;
 mod phone;
 mod settings;
 mod ui;
@@ -21,7 +22,7 @@ use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -57,7 +58,8 @@ const LOOKING: &str = "Looking for your iPhone on Wi-Fi";
 static PICTURE: OnceLock<Sender<Msg>> = OnceLock::new();
 static SESSION: Mutex<Option<Arc<Session>>> = Mutex::new(None);
 static NET: LazyLock<tokio::runtime::Runtime> =
-    LazyLock::new(|| tokio::runtime::Runtime::new().expect("network threads"));
+    LazyLock::new(|| tokio::runtime::Builder::new_multi_thread().enable_all().thread_name(NET_THREAD).build().expect("network threads"));
+const NET_THREAD: &str = "network";
 
 /// Something that runs until the person goes elsewhere: a search for phones, or one phone's stream.
 #[derive(Default)]
@@ -67,14 +69,51 @@ struct Session {
 }
 
 fn main() {
-    std::panic::set_hook(Box::new(|p| log(&format!("crash: {p}"))));
+    std::panic::set_hook(Box::new(|p| {
+        log(&format!("crash: {p}"));
+        // One failed network task, say from an odd message, ends only itself. Without any of the
+        // other threads the window would stay open but dead.
+        if std::thread::current().name() != Some(NET_THREAD) { fatal("Something went wrong and Pocketwide has to close.") }
+    }));
     let args: Vec<String> = std::env::args().skip(1).collect();
     let has = |a: &str| args.iter().any(|x| x == a);
-    log(concat!("pocketwide ", env!("CARGO_PKG_VERSION")));
     if let Err(e) = run(ui::WAYS.into_iter().find(|w| has(way_flag(*w))), has("--stats")) {
         log(&format!("window: {e}"));
         let text = HSTRING::from(format!("The app could not start.\n\n{e}\n\nUpdating the graphics driver may help."));
         unsafe { MessageBoxW(None, &text, NAME, MB_ICONERROR); }
+    }
+}
+
+/// Tells the person that the app can't go on, and ends it.
+fn fatal(why: &str) -> ! {
+    static ONCE: AtomicBool = AtomicBool::new(false);
+    if ONCE.swap(true, Relaxed) { loop { std::thread::park() } }
+    log(why);
+    let text = HSTRING::from(format!("{why}\n\nOpen the log file? It helps when you report the problem."));
+    // On its own thread: here, the box would let the broken window run on.
+    let _ = std::thread::spawn(move || unsafe {
+        if MessageBoxW(None, &text, NAME, MB_ICONERROR | MB_YESNO | MB_TOPMOST | MB_SETFOREGROUND) == IDYES { open_log() }
+    }).join();
+    std::process::exit(1)
+}
+
+/// False if the app is open already; its window is in front now.
+fn only_one() -> Result<bool> {
+    unsafe {
+        // Ten seconds, as closing takes up to three and a slow PC needs a while to open.
+        for _ in 0..100 {
+            let one = CreateMutexW(None, false, w!("Local\\pocketwide"))?; // held until the app ends
+            if GetLastError() != ERROR_ALREADY_EXISTS { return Ok(true) }
+            let _ = CloseHandle(one);
+            // One that is still opening or already closing is hidden.
+            if let Ok(first) = FindWindowW(w!("pocketwide"), None) && IsWindowVisible(first).as_bool() {
+                if IsIconic(first).as_bool() { let _ = ShowWindow(first, SW_RESTORE); }
+                let _ = SetForegroundWindow(first);
+                return Ok(false);
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        Ok(false)
     }
 }
 
@@ -84,14 +123,9 @@ fn way_flag(w: Way) -> &'static str {
 
 fn run(way: Option<Way>, stats: bool) -> Result<()> {
     unsafe {
-        // A second start only brings the first window forward.
-        let _one = CreateMutexW(None, false, w!("Local\\pocketwide"))?;
-        if GetLastError() == ERROR_ALREADY_EXISTS {
-            let first = FindWindowW(w!("pocketwide"), None)?;
-            let _ = ShowWindow(first, SW_RESTORE);
-            let _ = SetForegroundWindow(first);
-            return Ok(());
-        }
+        if !only_one()? { return Ok(()) }
+        // Not earlier: this starts a new log file.
+        log(&format!("pocketwide {} on Windows build {}", env!("CARGO_PKG_VERSION"), check::build().unwrap_or(0)));
         let hwnd = open_window()?;
         let (tx, rx) = channel();
         let _ = PICTURE.set(tx);
@@ -192,6 +226,7 @@ fn check_setup() {
 /// The button of row `i` in the results: opens what fixes it, or a help page that goes back to the
 /// results once it is done.
 fn fix(i: usize) {
+    if i == check::VIDEO && mf::missing() { return open(ui::WINDOWS_PARTS) }
     if let Some((_, url)) = check::CHECKS[i].link { return open(url) }
     let words = app(|a| a.checks[i].1);
     let Some(trouble) = check::how(i, words) else { return };
@@ -305,6 +340,7 @@ async fn receive(s: &Session) {
     CONTROL.extra.store(0, Relaxed);
     CONTROL.display.0.store(0, Relaxed);
     let Ok(data_dir) = phone::data_dir() else { return };
+    if mf::missing() { return s.list(vec![], Some(Trouble::NoDecoder)) }
     let config = airplay::Config { name: app(|a| a.set.airplay_name().into()), hevc: video::has_decoder(), data_dir };
     match airplay::Server::start(config, Arc::new(air::Air::default())).await {
         Ok(_server) => {
@@ -757,7 +793,9 @@ fn click(hwnd: HWND, act: Act) {
             if let Some(t) = trouble
                 && let Some((_, url)) = ui::advice(&t).link { open(url) }
         }
-        Act::OpenLog => if let Ok(d) = phone::data_dir() { open(&d.join("log.txt").to_string_lossy()) },
+        Act::OpenLog => open_log(),
+        Act::Report => open("https://github.com/rosenberg-2002/pocketwide/issues"),
+        Act::Versions => open("https://github.com/rosenberg-2002/pocketwide/releases"),
         Act::Mute => {
             app(|a| a.set.muted ^= true);
             apply_volume();
@@ -805,6 +843,10 @@ fn pick_folder(hwnd: HWND) -> Option<String> {
         CoTaskMemFree(Some(path.0 as _));
         dir
     }
+}
+
+fn open_log() {
+    if let Ok(d) = phone::data_dir() { open(&d.join("log.txt").to_string_lossy()) }
 }
 
 fn open(what: &str) {

@@ -94,7 +94,8 @@ fn cards(a: &App, part: usize) -> Vec<(&'static str, &'static str, Vec<Row>)> {
             Buttons(vec![("Open", Act::OpenShots, false), ("Change", Act::PickShots, false)]),
         )]),
         _ => one(vec![
-            row("Log file", "Send it along when you report a problem.", Buttons(vec![("Open", Act::OpenLog, false)])),
+            row("New versions", "Pocketwide doesn’t look for them by itself.", Buttons(vec![("Open the page", Act::Versions, false)])),
+            row("Report a problem", "On GitHub. Add the log file to it.", Buttons(vec![("Log file", Act::OpenLog, false), ("Report", Act::Report, false)])),
             row("Licences", "The free software inside Pocketwide.", Buttons(vec![("Show", Act::Licences, false)])),
             ask(Act::Forget, "Forget paired iPhones", "Forget", "Forget all iPhones?", "Wi-Fi then needs the cable once more.", "No iPhones are paired now."),
             ask(Act::Reset, "Reset all settings", "Reset", "Reset every setting?", "Your iPhones stay paired.", "All settings are back to normal."),

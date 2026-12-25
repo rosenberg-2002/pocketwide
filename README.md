@@ -178,9 +178,12 @@ Start with **Check my setup**. Then:
 | No sound | Look at the volume and Mute in Pocketwide, then at the PC's own volume |
 | A video app shows black | Some apps block screen sharing for their films |
 | The picture is on its side | Press **R**. If a game does not turn, turn off the rotation lock on the iPhone |
-| It does not open, and Windows names a missing file such as `mfplat.dll` | Windows N editions need Microsoft's Media Feature Pack |
+| "This PC can't keep up" | Choose *Lighter* under Settings > Picture, close other programs, or update the graphics driver |
+| "Something went wrong and Pocketwide has to close" | Choose **Yes** to see the log, and [report it](#help-with-the-beta) |
+| "Pocketwide can't show a picture with this PC's graphics card" | Update the graphics driver. It needs a real graphics card with DirectX 11, so it does not run in most virtual machines |
+| It asks for the Media Feature Pack | Windows N editions come without video support. It is free, and the app opens the right page |
 
-Anything else: **Settings > About > Log file** opens the log. Look through it before you send it to
+Anything else: **Settings > About > Report a problem** opens the log and the page to report it. Look through it before you send it to
 someone, as it can hold the names of your devices.
 
 ## What it cannot do
@@ -195,14 +198,15 @@ someone, as it can hold the names of your devices.
 ## Privacy and removal
 
 Picture, sound and touches go straight between the iPhone and the PC. Pocketwide has no account, no
-ads and no tracking. It goes online once, to download Apple's screen tool from
+ads and no tracking. It goes online the first time, and again
+if a newer iOS needs newer files, to download Apple's screen tool from
 [a public copy on GitHub](https://github.com/doronz88/DeveloperDiskImage), and asks Apple to sign it
-for your iPhone.
+for your iPhone. It does not look for new versions: **Settings > About > New versions** opens the page that has them.
 
 Everything it keeps is in `%LOCALAPPDATA%\Pocketwide`:
 
 - `settings.txt`: your settings
-- `log.txt`: what happened the last time
+- `log.txt` and `log-before.txt`: what happened this time and the time before
 - `*.plist` and `*.name`: the key and name of each iPhone set up for Wi-Fi
 - `airplay.txt`: this PC's own key for AirPlay
 - `ddi`: Apple's screen tool, 20 MB

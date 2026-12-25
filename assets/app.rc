@@ -1,4 +1,5 @@
 1 ICON "assets/icon.ico"
+1 24 "assets/app.manifest"
 1 VERSIONINFO
 FILEVERSION VERSION_NUMBERS
 PRODUCTVERSION VERSION_NUMBERS
@@ -6,6 +7,8 @@ FILETYPE 1
 {
   BLOCK "StringFileInfo" {
     BLOCK "040904B0" {
+      VALUE "CompanyName", "Pocketwide project"
+      VALUE "LegalCopyright", "Free software under the GNU GPL, version 3"
       VALUE "FileDescription", "Pocketwide"
       VALUE "ProductName", "Pocketwide"
       VALUE "FileVersion", VERSION_TEXT

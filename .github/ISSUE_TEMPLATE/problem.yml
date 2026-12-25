@@ -1,0 +1,33 @@
+name: Something doesn't work
+description: Tell us what happened. You don't need to be technical.
+labels: [bug]
+body:
+  - type: dropdown
+    id: way
+    attributes:
+      label: Which way did you use?
+      options: [Cable, Wi-Fi, AirPlay, It didn't get that far]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+    validations: { required: true }
+  - type: input
+    id: phone
+    attributes:
+      label: Your iPhone and its iOS version
+      placeholder: iPhone 15, iOS 27.3.1
+  - type: input
+    id: pc
+    attributes:
+      label: Your Windows version and, if you know it, the PC's model or graphics card
+      placeholder: Windows 11, RTX 3050
+  - type: textarea
+    id: log
+    attributes:
+      label: The log
+      description: >-
+        In Pocketwide, open Settings > About > Report a problem > Log file and drop that file here. If you opened the app again
+        since the problem, take log-before.txt from the same folder. Do not add anything else from that
+        folder: the other files hold the keys to your iPhone.

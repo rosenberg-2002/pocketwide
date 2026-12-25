@@ -22,8 +22,9 @@ use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, PostMessageW};
 use windows::core::{GUID, Error, HSTRING, Interface, Result, s};
 
+use crate::mf;
 use crate::phone::log;
-use crate::ui::{Page, Painter, app};
+use crate::ui::{Page, Painter, Way, app};
 
 const FRAME_100NS: i64 = 166_667;
 
@@ -77,16 +78,40 @@ impl Control {
 pub fn run(hwnd: HWND, msgs: Receiver<Msg>, stats: bool) {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        let _ = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
+        let _ = mf::MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
     }
     CONTROL.stats.store(stats, Relaxed);
     let mut live = None;
-    // The graphics device goes away when its driver updates or the PC switches GPUs.
-    while let Err(e) = draw(hwnd, &msgs, &mut live) {
+    let (mut worked, mut tries) = (false, 0);
+    loop {
+        let start = Instant::now();
+        let Err(e) = draw(hwnd, &msgs, &mut live) else { return };
+        // The graphics device goes away when its driver updates or the PC switches GPUs.
         log(&format!("picture: {e}; starting it again"));
+        if start.elapsed() > Duration::from_secs(10) { (worked, tries) = (true, 0) }
+        tries += 1;
+        // A driver update takes up to a minute. On a PC where it never worked, there is no use in waiting.
+        if tries == if worked { 120 } else { 10 } {
+            crate::fatal("Pocketwide can’t show a picture with this PC’s graphics card. Updating the graphics driver may help.");
+        }
         std::thread::sleep(Duration::from_millis(500));
+        // What came meanwhile is old, except for whether something streams.
+        for m in msgs.try_iter() {
+            match m {
+                Msg::Quit => return,
+                Msg::Start { hevc } => live = Some(hevc),
+                Msg::Stop | Msg::Lost => live = None,
+                _ => {}
+            }
+        }
+        CONTROL.dirty.store(false, Relaxed);
     }
 }
+
+/// A picture this old is decoded, as the next one builds on it, but not shown.
+const LATE: Duration = Duration::from_millis(100);
+/// So far behind, the PC is too slow to catch up: go on from a new keyframe.
+const TOO_LATE: Duration = Duration::from_secs(1);
 
 /// Returns at `Msg::Quit`. `live` keeps the running stream's kind (HEVC?) across restarts.
 fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()> {
@@ -102,13 +127,15 @@ fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()>
     let mut have_key = false;
     // No picture of the current stream yet.
     let mut fresh = true;
+    // Since when there is nothing to decode from.
+    let mut stuck = Some(Instant::now());
     screen.show(None, 0)?;
     while let Ok(msg) = msgs.recv() {
         match msg {
             Msg::Quit => return Ok(()),
             Msg::Start { hevc } => {
                 *live = Some(hevc);
-                (have_key, fresh) = (false, true);
+                (have_key, fresh, stuck) = (false, true, Some(Instant::now()));
                 decoder = Some(Decoder::new(&screen.device, hevc)?);
                 ctl.want_key.store(true, Relaxed);
             }
@@ -139,8 +166,21 @@ fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()>
             }
             Msg::Frame(frame) => {
                 let (Some(d), Some(hevc)) = (&mut decoder, *live) else { continue };
+                let air = app(|a| a.way == Way::Air);
+                if have_key && !air && frame.at.elapsed() > TOO_LATE {
+                    log("too slow for this picture; asking for a new keyframe");
+                    app(|a| if a.set.sharp { a.say("This PC can’t keep up. Try the Lighter picture quality.") });
+                    have_key = false;
+                    ctl.want_key.store(true, Relaxed);
+                }
                 if !have_key {
                     if !has_keyframe(&frame.data, hevc) {
+                        // AirPlay can't be asked for a keyframe; it only sends one at the start.
+                        if air && stuck.is_some_and(|s| s.elapsed() > Duration::from_secs(3)) {
+                            stuck = None;
+                            app(|a| a.say("The picture stopped. Stop Screen Mirroring on your iPhone and start it again."));
+                            crate::redraw();
+                        }
                         continue;
                     }
                     have_key = true;
@@ -160,18 +200,19 @@ fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()>
                                 }
                             });
                         }
-                        let turns = ctl.turns();
-                        screen.show(Some(&p), turns)?;
-                        log_.shown(&frame, decoded, &p);
+                        if frame.at.elapsed() < LATE {
+                            screen.show(Some(&p), ctl.turns())?;
+                            log_.shown(&frame, decoded, &p);
+                        } else {
+                            crate::redraw(); // comes after everything that waits now
+                        }
                         last = Some(p);
                     }
                     Ok(None) => log_.empty += 1,
                     Err(e) => {
                         log(&format!("decoder: {e}; asking for a new keyframe"));
-                        // shortcut: AirPlay cannot be asked, so there the picture stays still until the
-                        // phone sends a keyframe by itself; reconnect if people run into it.
                         decoder = Some(Decoder::new(&screen.device, hevc)?);
-                        have_key = false;
+                        (have_key, stuck) = (false, Some(Instant::now()));
                         ctl.want_key.store(true, Relaxed);
                     }
                 }
@@ -236,7 +277,7 @@ fn decoders(hevc: bool) -> Result<Vec<IMFActivate>> {
         let input = MFT_REGISTER_TYPE_INFO { guidMajorType: MFMediaType_Video, guidSubtype: codec(hevc) };
         let (mut list, mut count) = (std::ptr::null_mut(), 0);
         let flags = MFT_ENUM_FLAG_SYNCMFT | MFT_ENUM_FLAG_LOCALMFT | MFT_ENUM_FLAG_SORTANDFILTER;
-        MFTEnumEx(MFT_CATEGORY_VIDEO_DECODER, flags, Some(&input), None, &mut list, &mut count)?;
+        mf::MFTEnumEx(MFT_CATEGORY_VIDEO_DECODER, flags.0 as u32, &input, std::ptr::null(), &mut list, &mut count)?;
         if list.is_null() {
             return Ok(vec![]);
         }
@@ -255,9 +296,7 @@ impl Decoder {
     fn new(device: &ID3D11Device, hevc: bool) -> Result<Self> {
         unsafe {
             let mut token = 0;
-            let mut manager = None;
-            MFCreateDXGIDeviceManager(&mut token, &mut manager)?;
-            let manager = manager.unwrap();
+            let manager: IMFDXGIDeviceManager = mf::make(|out| mf::MFCreateDXGIDeviceManager(&mut token, out))?;
             manager.ResetDevice(device, token)?;
 
             let mft = decoders(hevc)?
@@ -268,7 +307,7 @@ impl Decoder {
             attrs.SetUINT32(&MF_LOW_LATENCY, 1)?;
             mft.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, manager.as_raw() as usize)?;
 
-            let mt = MFCreateMediaType()?;
+            let mt: IMFMediaType = mf::make(|out| mf::MFCreateMediaType(out))?;
             mt.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video)?;
             mt.SetGUID(&MF_MT_SUBTYPE, &codec(hevc))?;
             // Any size works here; the real one arrives with the first frame.
@@ -320,13 +359,13 @@ impl Decoder {
     /// Feeds one access unit; returns the newest picture that came out.
     fn decode(&mut self, data: &[u8]) -> Result<Option<Picture>> {
         unsafe {
-            let buf = MFCreateMemoryBuffer(data.len() as u32)?;
+            let buf: IMFMediaBuffer = mf::make(|out| mf::MFCreateMemoryBuffer(data.len() as u32, out))?;
             let mut p = std::ptr::null_mut();
             buf.Lock(&mut p, None, None)?;
             std::ptr::copy_nonoverlapping(data.as_ptr(), p, data.len());
             buf.Unlock()?;
             buf.SetCurrentLength(data.len() as u32)?;
-            let sample = MFCreateSample()?;
+            let sample: IMFSample = mf::make(|out| mf::MFCreateSample(out))?;
             sample.AddBuffer(&buf)?;
             self.time += FRAME_100NS;
             sample.SetSampleTime(self.time)?;
@@ -841,4 +880,39 @@ fn p3_colors_become_srgb() {
             assert!(g.iter().zip(t).all(|(&g, t): (_, i32)| (g as i32 - t).abs() <= 2), "{got:?}");
         }
     }
+}
+
+/// Needs a graphics card, HEVC support and a recording that starts with a keyframe:
+/// POCKETWIDE_HEVC=file sh build.sh test --release catches_up -- --ignored
+#[test]
+#[ignore]
+fn catches_up_when_the_pc_is_too_slow() {
+    use windows::Win32::UI::WindowsAndMessaging::*;
+    let au = std::fs::read(std::env::var("POCKETWIDE_HEVC").unwrap()).unwrap();
+    let hwnd = unsafe { CreateWindowExW(Default::default(), windows::core::w!("STATIC"), None, WS_POPUP, 0, 0, 400, 800, None, None, None, None) }.unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let raw = hwnd.0 as isize;
+    let picture = std::thread::spawn(move || run(HWND(raw as _), rx, false));
+    let send = |old: u64| {
+        let at = Instant::now() - Duration::from_millis(old);
+        tx.send(Msg::Frame(Frame { data: au.clone(), at })).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+    };
+    let asks = || CONTROL.want_key.load(Relaxed);
+    let toast = || app(|a| a.toast_shown().map(str::to_owned));
+    app(|a| a.page = Page::Busy("Connecting"));
+    tx.send(Msg::Start { hevc: true }).unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(asks());
+    send(0);
+    assert!(!asks() && app(|a| a.page == Page::Live));
+    send(200); // late, but decoded
+    assert!(!asks() && toast().is_none());
+    tx.send(Msg::Frame(Frame { data: vec![0, 0, 0, 1, 1 << 1, 1], at: Instant::now() - Duration::from_secs(2) })).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(asks() && toast().unwrap().contains("keep up"));
+    send(0);
+    assert!(!asks());
+    tx.send(Msg::Quit).unwrap();
+    picture.join().unwrap();
 }
