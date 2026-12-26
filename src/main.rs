@@ -422,7 +422,7 @@ async fn mirror(s: &Session, mut phone: Phone) -> std::result::Result<(), String
                 &CONTROL.want_key,
                 &s.wake,
                 || s.quit.load(Relaxed) || app(|a| a.set.sharp) != sharp,
-                |data| send(Msg::Frame(video::Frame { data, at: Instant::now() })),
+                |data, made| send(Msg::Frame(video::Frame { data, at: Instant::now(), made: Some(made) })),
                 |aac| {
                     let Some(sound) = &mut sound else { return };
                     sound.packet(aac);

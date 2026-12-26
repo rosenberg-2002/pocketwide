@@ -8,6 +8,9 @@ use std::sync::LazyLock;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
+#[cfg(test)]
+mod bench;
+
 use windows::Win32::Foundation::{E_FAIL, GENERIC_WRITE, HMODULE, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_FEATURE_LEVEL_11_0, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST, ID3DBlob};
 use windows::Win32::Graphics::Direct3D10::ID3D10Multithread;
@@ -22,6 +25,7 @@ use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, PostMessageW};
 use windows::core::{GUID, Error, HSTRING, Interface, Result, s};
 
+use crate::settings::Pick;
 use crate::mf;
 use crate::phone::log;
 use crate::ui::{Page, Painter, Way, app};
@@ -32,6 +36,8 @@ const FRAME_100NS: i64 = 166_667;
 pub struct Frame {
     pub data: Vec<u8>,
     pub at: Instant,
+    /// When the phone made it, on a clock with 24,000 ticks a second.
+    pub made: Option<u32>,
 }
 
 pub enum Msg {
@@ -136,6 +142,7 @@ fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()>
             Msg::Start { hevc } => {
                 *live = Some(hevc);
                 (have_key, fresh, stuck) = (false, true, Some(Instant::now()));
+                log_ = Log::new(); // a break is not a slow minute
                 decoder = Some(Decoder::new(&screen.device, hevc)?);
                 ctl.want_key.store(true, Relaxed);
             }
@@ -203,6 +210,8 @@ fn draw(hwnd: HWND, msgs: &Receiver<Msg>, live: &mut Option<bool>) -> Result<()>
                         if frame.at.elapsed() < LATE {
                             screen.show(Some(&p), ctl.turns())?;
                             log_.shown(&frame, decoded, &p);
+                            #[cfg(test)]
+                            bench::presented(&screen.chain, frame.at);
                         } else {
                             crate::redraw(); // comes after everything that waits now
                         }
@@ -422,6 +431,8 @@ struct Screen {
     video: ID3D11VideoDevice,
     ctx: ID3D11VideoContext,
     chain: IDXGISwapChain1,
+    /// Windows can show a picture in the middle of a refresh.
+    can_tear: bool,
     /// Window size of the last drawn frame.
     drawn: (u32, u32),
     /// Upright size of the last picture.
@@ -433,6 +444,8 @@ struct Screen {
     /// Scaler for (input w, h, output w, h).
     scaler: Option<((u32, u32, u32, u32), ID3D11VideoProcessorEnumerator, ID3D11VideoProcessor)>,
 }
+
+fn tearing(can: bool) -> DXGI_SWAP_CHAIN_FLAG { if can { DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING } else { DXGI_SWAP_CHAIN_FLAG(0) } }
 
 impl Screen {
     fn new(hwnd: HWND) -> Result<Self> {
@@ -456,6 +469,11 @@ impl Screen {
             let name = adapter.GetDesc()?.Description;
             log(&format!("GPU: {}", String::from_utf16_lossy(&name).trim_end_matches('\0')));
             let factory: IDXGIFactory2 = adapter.GetParent()?;
+            let mut can_tear = windows::core::BOOL(0);
+            if let Ok(f) = factory.cast::<IDXGIFactory5>() {
+                let _ = f.CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, (&raw mut can_tear).cast(), 4);
+            }
+            let can_tear = can_tear.as_bool();
             let (w, h) = client_size(hwnd);
             let chain = factory.CreateSwapChainForHwnd(
                 &device,
@@ -468,6 +486,7 @@ impl Screen {
                     BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
                     BufferCount: 3,
                     SwapEffect: DXGI_SWAP_EFFECT_FLIP_DISCARD,
+                    Flags: tearing(can_tear).0 as u32,
                     ..Default::default()
                 },
                 None,
@@ -482,6 +501,7 @@ impl Screen {
                 colors: Colors::new(&device)?,
                 device,
                 chain,
+                can_tear,
                 drawn: (w, h),
                 shape: (0, 0),
                 wide: None,
@@ -495,7 +515,7 @@ impl Screen {
         unsafe {
             let (w, h) = client_size(self.hwnd);
             if (w, h) != self.drawn {
-                self.chain.ResizeBuffers(0, w, h, DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG(0))?;
+                self.chain.ResizeBuffers(0, w, h, DXGI_FORMAT_UNKNOWN, tearing(self.can_tear))?;
                 self.drawn = (w, h);
             }
             let back: ID3D11Texture2D = self.chain.GetBuffer(0)?;
@@ -514,8 +534,9 @@ impl Screen {
             self.painter.paint(&back.cast()?, self.hwnd, w, h)?;
             drop(back); // ResizeBuffers fails while anything holds the buffer
             // Interval 0 on a flip chain: shown at the next refresh, a newer frame replaces a
-            // waiting one, no tearing and no queue.
-            self.chain.Present(0, DXGI_PRESENT(0)).ok()?;
+            // waiting one, no tearing and no queue. In fullscreen the person can choose not to wait for the refresh.
+            let now = self.can_tear && app(|a| a.fullscreen && a.set.on(Pick::Rush));
+            self.chain.Present(0, if now { DXGI_PRESENT_ALLOW_TEARING } else { DXGI_PRESENT(0) }).ok()?;
             if app(|a| a.moving()) {
                 std::thread::sleep(Duration::from_millis(7));
                 crate::redraw();
@@ -798,15 +819,52 @@ struct Log {
     decode: Vec<f32>,
     total: Vec<f32>,
     gaps: Vec<f32>,
+    /// The same gaps by the phone's clock: longer when it sends fewer pictures.
+    made: Vec<f32>,
+    last_made: Option<u32>,
+    /// How much later than this second's fastest picture each one came, and that picture.
+    late: Vec<f32>,
+    fastest: Option<(Instant, u32)>,
     bytes: usize,
     size: (i32, i32),
     /// Access units that gave no picture right away.
     empty: u32,
+    minute: Minute,
+}
+
+/// For the log file: shows when a long stream slows down, and whether the phone did it.
+struct Minute {
+    since: Instant,
+    pictures: usize,
+    /// Between two pictures, by the phone's clock.
+    made: Vec<f32>,
+}
+
+impl Minute {
+    fn new() -> Self {
+        Self { since: Instant::now(), pictures: 0, made: vec![] }
+    }
+
+    /// `secs`: how long it has run.
+    fn line(&mut self, secs: f32) -> Option<String> {
+        if secs < 60.0 { return None }
+        self.made.sort_by(f32::total_cmp);
+        let phone = self.made.get(self.made.len() / 2).map(|m| format!(", sent {m:.0} ms apart by the phone")).unwrap_or_default();
+        Some(format!("{:.0} fps in the last minute{phone}", self.pictures as f32 / secs))
+    }
+}
+
+#[test]
+fn a_slow_phone_shows_in_the_log() {
+    let mut m = Minute { pictures: 1800, made: vec![33.3; 1799], ..Minute::new() };
+    assert_eq!(m.line(59.0), None);
+    assert_eq!(m.line(60.0).unwrap(), "30 fps in the last minute, sent 33 ms apart by the phone");
+    assert_eq!(Minute { pictures: 3600, ..Minute::new() }.line(60.0).unwrap(), "60 fps in the last minute"); // AirPlay
 }
 
 impl Log {
     fn new() -> Self {
-        Self { since: Instant::now(), last: None, decode: vec![], total: vec![], gaps: vec![], bytes: 0, size: (0, 0), empty: 0 }
+        Self { since: Instant::now(), last: None, decode: vec![], total: vec![], gaps: vec![], made: vec![], last_made: None, late: vec![], fastest: None, bytes: 0, size: (0, 0), empty: 0, minute: Minute::new() }
     }
 
     fn shown(&mut self, f: &Frame, decoded: Instant, p: &Picture) {
@@ -815,6 +873,13 @@ impl Log {
         self.total.push(ms(f.at.elapsed()));
         if let Some(l) = self.last.replace(f.at) {
             self.gaps.push(ms(f.at - l));
+        }
+        if let (Some(b), Some(a)) = (f.made, std::mem::replace(&mut self.last_made, f.made)) {
+            self.made.push(b.wrapping_sub(a) as f32 / 24.0);
+            let (at, made) = *self.fastest.get_or_insert((f.at, b));
+            let late = (f.at - at).as_secs_f64() * 1000.0 - b.wrapping_sub(made) as f64 / 24.0;
+            if late < 0.0 { self.fastest = Some((f.at, b)) }
+            self.late.push(late.max(0.0) as f32);
         }
         self.bytes += f.data.len();
         self.size = (p.crop.right - p.crop.left, p.crop.bottom - p.crop.top);
@@ -834,12 +899,21 @@ impl Log {
             self.total.len() as f32 / secs, self.size.0, self.size.1, self.bytes as f32 * 8e-6 / secs,
         ));
         if CONTROL.stats.load(Relaxed) { println!(
-            "{}x{} {:.1} fps {:.1} Mbit/s | arrival to decoded {:.1} ms, to presented {:.1} ms (p99 {:.1}) | frame gap {:.1} ms (max {:.1}) | late {}",
+            "{}x{} {:.1} fps {:.1} Mbit/s | arrival to decoded {:.1} ms, to presented {:.1} ms (p99 {:.1}) | frame gap {:.1} ms (p90 {:.1}, max {:.1}) | made by the phone {:.1} ms apart (p90 {:.1}, max {:.1}), came {:.1} ms after the fastest (p90 {:.1}, max {:.1}) | late {}",
             self.size.0, self.size.1, self.total.len() as f32 / secs, self.bytes as f32 * 8e-6 / secs,
             pct(&mut self.decode, 0.5), pct(&mut self.total, 0.5), pct(&mut self.total, 0.99),
-            pct(&mut self.gaps, 0.5), pct(&mut self.gaps, 1.0), self.empty,
+            pct(&mut self.gaps, 0.5), pct(&mut self.gaps, 0.9), pct(&mut self.gaps, 1.0),
+            pct(&mut self.made, 0.5), pct(&mut self.made, 0.9), pct(&mut self.made, 1.0),
+            pct(&mut self.late, 0.5), pct(&mut self.late, 0.9), pct(&mut self.late, 1.0), self.empty,
         ) }
-        *self = Self { last: self.last, ..Self::new() };
+        self.minute.pictures += self.total.len();
+        self.minute.made.append(&mut self.made);
+        if let Some(line) = self.minute.line(self.minute.since.elapsed().as_secs_f32()) {
+            log(&line);
+            self.minute = Minute::new();
+        }
+        let minute = std::mem::replace(&mut self.minute, Minute::new());
+        *self = Self { last: self.last, last_made: self.last_made, minute, ..Self::new() };
     }
 }
 
@@ -895,7 +969,7 @@ fn catches_up_when_the_pc_is_too_slow() {
     let picture = std::thread::spawn(move || run(HWND(raw as _), rx, false));
     let send = |old: u64| {
         let at = Instant::now() - Duration::from_millis(old);
-        tx.send(Msg::Frame(Frame { data: au.clone(), at })).unwrap();
+        tx.send(Msg::Frame(Frame { data: au.clone(), at, made: None })).unwrap();
         std::thread::sleep(Duration::from_millis(300));
     };
     let asks = || CONTROL.want_key.load(Relaxed);
@@ -908,7 +982,7 @@ fn catches_up_when_the_pc_is_too_slow() {
     assert!(!asks() && app(|a| a.page == Page::Live));
     send(200); // late, but decoded
     assert!(!asks() && toast().is_none());
-    tx.send(Msg::Frame(Frame { data: vec![0, 0, 0, 1, 1 << 1, 1], at: Instant::now() - Duration::from_secs(2) })).unwrap();
+    tx.send(Msg::Frame(Frame { data: vec![0, 0, 0, 1, 1 << 1, 1], at: Instant::now() - Duration::from_secs(2), made: None })).unwrap();
     std::thread::sleep(Duration::from_millis(300));
     assert!(asks() && toast().unwrap().contains("keep up"));
     send(0);

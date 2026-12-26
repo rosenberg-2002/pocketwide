@@ -24,6 +24,7 @@ use idevice::remote_pairing::{
     RemotePairingClient, RemotePairingLockdownService, RpPairingFile, RpPairingSocket, connect_tls_psk_tunnel_native,
 };
 use idevice::rsd::RsdHandshake;
+use idevice::diagnostics_relay::DiagnosticsRelayClient;
 use idevice::tcp::{adapter::Adapter, handle::AdapterHandle};
 use idevice::usbmuxd::{Connection, UsbmuxdAddr, UsbmuxdConnection, UsbmuxdDevice};
 use idevice::{
@@ -88,6 +89,15 @@ pub struct Phone {
     rsd_port: u16,
     /// Over Wi-Fi: the phone closes the tunnel when this goes.
     _control: Option<Control>,
+    /// `watch`, which has its own hold on the connection.
+    watching: Option<tokio::task::AbortHandle>,
+}
+
+impl Drop for Phone {
+    /// Otherwise the phone stays connected and busy with questions after Disconnect.
+    fn drop(&mut self) {
+        if let Some(w) = &self.watching { w.abort() }
+    }
 }
 
 type Control = RemotePairingClient<RpPairingSocket<tokio::net::TcpStream>>;
@@ -135,7 +145,7 @@ impl Phone {
         let mut adapter = adapter.to_async_handle();
         log("rsd handshake");
         let rsd = handshake(&mut adapter, rsd_port).await?;
-        let mut phone = Self { adapter, rsd, rsd_port, _control: control };
+        let mut phone = Self { adapter, rsd, rsd_port, _control: control, watching: None };
         // A locked phone leaves later calls unanswered instead of refusing them.
         if soon("status", phone.locked()).await? {
             return Err(Trouble::Locked);
@@ -202,9 +212,12 @@ impl Phone {
     /// Keeps two things about the phone up to date while it is connected. `turns`: the phone
     /// always sends its screen in portrait, so a landscape game arrives lying on its side; these
     /// clockwise quarter turns put it upright. `locked`: a locked phone sends no picture.
-    pub fn watch(&self, turns: &'static AtomicU32, locked: &'static AtomicBool) {
+    /// Also says once when the phone gets hot.
+    pub fn watch(&mut self, turns: &'static AtomicU32, locked: &'static AtomicBool) {
         let (mut adapter, mut rsd) = (self.adapter.clone(), self.rsd.clone());
-        tokio::spawn(async move {
+        let task = tokio::spawn(async move {
+            let mut relay = DiagnosticsRelayClient::connect_rsd(&mut adapter, &mut rsd).await.ok();
+            let (mut asked, mut limited) = (None::<Instant>, None);
             loop {
                 let board = SpringBoardServicesClient::connect_rsd(&mut adapter, &mut rsd).await;
                 let status = LockdownClient::connect_rsd(&mut adapter, &mut rsd).await;
@@ -218,11 +231,30 @@ impl Phone {
                         InterfaceOrientation::Unknown => {}
                     }
                     locked.store(is_locked(&mut status).await, Relaxed);
+                    // The phone itself brings these numbers up to date every 20 seconds.
+                    if let Some(r) = &mut relay && asked.is_none_or(|t| t.elapsed() > Duration::from_secs(20)) {
+                        asked = Some(Instant::now());
+                        let battery = r.ioregistry(None, None, Some("AppleSmartBattery"));
+                        match tokio::time::timeout(Duration::from_secs(2), battery).await {
+                            Ok(Ok(Some(b))) => {
+                                let now = heat_seconds(&b);
+                                if got_hot(limited, now) {
+                                    log("the iPhone is hot: it limits charging");
+                                    crate::ui::app(|a| a.say("Your iPhone is getting hot. Give it a break to cool down."));
+                                    crate::redraw();
+                                    relay = None; // once is enough
+                                }
+                                limited = now;
+                            }
+                            _ => relay = None,
+                        }
+                    }
                     tokio::time::sleep(Duration::from_millis(500)).await;
                 }
                 tokio::time::sleep(Duration::from_secs(2)).await;
             }
         });
+        self.watching = Some(task.abort_handle());
     }
 
     /// Streams until `done` says so (asked each time `wake` rings) or the phone goes away.
@@ -234,7 +266,7 @@ impl Phone {
         want_key: &AtomicBool,
         wake: &tokio::sync::Notify,
         done: impl Fn() -> bool,
-        mut on_frame: impl FnMut(Vec<u8>),
+        mut on_frame: impl FnMut(Vec<u8>, u32),
         mut on_audio: impl FnMut(&[u8]),
     ) -> Result<(), String> {
         log("display service");
@@ -292,12 +324,12 @@ impl Phone {
                     first_seq.get_or_insert(video_seq);
                     depack.push(p.sequence_number, p.timestamp, p.payload);
                     au.extend_from_slice(&depack.take_output());
+                    if p.marker && !au.is_empty() {
+                        on_frame(std::mem::take(&mut au), p.timestamp);
+                    }
                     if let (true, Some(r)) = (p.marker, video_rtcp) {
                         frames = frames.wrapping_add(1);
                         let _ = video.send_to(r.port, build_frame_ack(r.ours, p.timestamp)).await;
-                    }
-                    if p.marker && !au.is_empty() {
-                        on_frame(std::mem::take(&mut au));
                     }
                 }
                 dg = audio.recv() => {
@@ -486,6 +518,31 @@ pub async fn inspect(id: &str, set: &(dyn Fn(usize, check::Found) + Sync)) -> Op
     let rsd = handshake(&mut adapter, port).await.ok()?;
     set(check::FILES, (if rsd.services.contains_key(DISPLAY_SERVICE) { Ok } else { Note }, ""));
     Some(())
+}
+
+/// How long the phone has limited charging because of heat. iOS does not tell its temperature.
+/// shortcut: stays silent without the cable, as nothing charges then; use the power draw if needed.
+fn heat_seconds(battery: &plist::Dictionary) -> Option<u64> {
+    battery.get("ChargerData")?.as_dictionary()?.get("TimeChargingThermallyLimited")?.as_unsigned_integer()
+}
+
+/// The time only grows while the phone is hot. It stays where it was when the phone cools down.
+fn got_hot(before: Option<u64>, now: Option<u64>) -> bool {
+    matches!((before, now), (Some(b), Some(n)) if n > b)
+}
+
+#[test]
+fn heat_shows_as_growing_time() {
+    let read = |n: u64| {
+        let charger = plist::Dictionary::from_iter([("TimeChargingThermallyLimited", plist::Value::from(n))]);
+        heat_seconds(&plist::Dictionary::from_iter([("ChargerData", plist::Value::from(charger))]))
+    };
+    assert_eq!(read(25), Some(25));
+    assert_eq!(heat_seconds(&plist::Dictionary::new()), None);
+    assert!(got_hot(read(0), read(5)));
+    assert!(!got_hot(read(205), read(205)), "cooled down again");
+    assert!(!got_hot(None, read(205)), "hot earlier, maybe not now");
+    assert!(!got_hot(read(205), read(0)), "plugged in again");
 }
 
 /// Whether something the setup check sent the person off to do is done.
@@ -716,6 +773,66 @@ fn extend_seq(highest: u32, seq: u16) -> u32 {
     if highest == 0 { return seq as u32 }
     let step = seq.wrapping_sub(highest as u16);
     if step < 0x8000 { highest.wrapping_add(step as u32) } else { highest }
+}
+
+/// Whether the phone gets hot, and why: prints its battery's own numbers every 5 seconds for a
+/// minute. Only asks, changes nothing: sh build.sh test --release phone_heat -- --ignored --nocapture
+#[test]
+#[ignore]
+fn phone_heat() {
+    fn numbers(d: &plist::Dictionary, at: &str, out: &mut Vec<String>) {
+        for (k, v) in d {
+            let known = ["Temperature", "Amperage", "Voltage", "Watts", "Charging", "Capacity", "Load", "Power", "External"].iter().any(|w| k.contains(w));
+            match v {
+                plist::Value::Dictionary(d) => numbers(d, &format!("{at}{k}."), out),
+                plist::Value::Integer(_) | plist::Value::Real(_) | plist::Value::Boolean(_) if known => out.push(format!("{at}{k}={}",
+                    v.as_signed_integer().map(|i| i.to_string()).or(v.as_unsigned_integer().map(|i| (i as i64).to_string()))
+                        .or(v.as_real().map(|r| r.to_string())).unwrap_or(format!("{:?}", v.as_boolean())))),
+                _ => {}
+            }
+        }
+    }
+    tokio::runtime::Runtime::new().unwrap().block_on(async {
+        let dev = cables().await.unwrap().remove(0);
+        let proxy = CoreDeviceProxy::connect(&over_cable(&dev).unwrap()).await.unwrap();
+        let port = proxy.tunnel_info().server_rsd_port;
+        let mut adapter = proxy.create_software_tunnel().unwrap().to_async_handle();
+        let mut rsd = handshake(&mut adapter, port).await.unwrap();
+        let mut relay = DiagnosticsRelayClient::connect_rsd(&mut adapter, &mut rsd).await.unwrap();
+        for i in 0..12 {
+            let mut out = vec![];
+            let battery = relay.ioregistry(None, None, Some("AppleSmartBattery")).await.unwrap().unwrap();
+            println!("limited by heat for {:?} s", heat_seconds(&battery));
+            numbers(&battery, "", &mut out);
+            println!("HEAT {} {}", i * 5, out.join(" "));
+            tokio::time::sleep(Duration::from_secs(5)).await;
+        }
+    });
+}
+
+#[test]
+fn nothing_stays_connected_after_disconnect() {
+    use tokio::io::AsyncReadExt as _;
+    static TURNS: AtomicU32 = AtomicU32::new(0);
+    static LOCKED: AtomicBool = AtomicBool::new(false);
+    tokio::runtime::Runtime::new().unwrap().block_on(async {
+        let (ours, mut theirs) = tokio::io::duplex(1 << 16);
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        let adapter = Adapter::new(Box::new(ours), ip("fd00::1"), ip("fd00::2")).to_async_handle();
+        let service = |port| idevice::rsd::RsdService { port, entitlement: String::new(), uses_remote_xpc: false, features: None, service_version: None };
+        let rsd = RsdHandshake {
+            services: [("com.apple.springboardservices.shim.remote".to_string(), service(1))].into(),
+            protocol_version: 0, properties: Default::default(), uuid: String::new(),
+        };
+        let mut phone = Phone { adapter, rsd, rsd_port: 0, _control: None, watching: None };
+        phone.watch(&TURNS, &LOCKED);
+        let mut some = [0; 4096];
+        assert!(theirs.read(&mut some).await.unwrap() > 0, "it asks the phone");
+        let watch = phone.watching.clone().unwrap();
+        drop(phone);
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        assert!(watch.is_finished(), "still asking");
+    });
 }
 
 #[test]

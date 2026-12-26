@@ -50,7 +50,7 @@ impl Sink for Air {
         let (head, hevc) = &*self.head.lock().unwrap();
         start_codes(&mut au);
         if crate::video::has_keyframe(&au, *hevc) { au.splice(..0, head.iter().copied()); }
-        crate::send(Msg::Frame(Frame { data: au, at }));
+        crate::send(Msg::Frame(Frame { data: au, at, made: None }));
     }
 
     fn audio(&self, au: Vec<u8>) {

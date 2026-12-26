@@ -139,7 +139,7 @@ keyboard types on the iPhone. The keys above then go to the iPhone too, except F
 **Settings** in the start window has these. Changes are saved at once.
 
 - **General**: light or dark, which way the app opens with, start by itself when your iPhone is the only one found, and the name AirPlay shows on the iPhone
-- **Picture**: quality, start in fullscreen, keep on top, frame rate
+- **Picture**: quality, start in fullscreen, least delay in fullscreen, keep on top, frame rate
 - **Sound**: volume and mute, only for Pocketwide
 - **Controls**: how soon the buttons hide, control the iPhone from the start, direction and speed of the mouse wheel
 - **Shortcut keys**: the list above
@@ -179,6 +179,7 @@ Start with **Check my setup**. Then:
 | A video app shows black | Some apps block screen sharing for their films |
 | The picture is on its side | Press **R**. If a game does not turn, turn off the rotation lock on the iPhone |
 | "This PC can't keep up" | Choose *Lighter* under Settings > Picture, close other programs, or update the graphics driver |
+| The iPhone gets hot | Streaming makes the phone work harder, and *Lighter* hardly changes that. Charge it before you play, take the case off, turn the brightness down and take breaks. A hot iPhone slows down, and then the frame rate drops too. With the cable in, Pocketwide tells you when the phone limits charging because of heat |
 | "Something went wrong and Pocketwide has to close" | Choose **Yes** to see the log, and [report it](#help-with-the-beta) |
 | "Pocketwide can't show a picture with this PC's graphics card" | Update the graphics driver. It needs a real graphics card with DirectX 11, so it does not run in most virtual machines |
 | It asks for the Media Feature Pack | Windows N editions come without video support. It is free, and the app opens the right page |
@@ -189,6 +190,9 @@ someone, as it can hold the names of your devices.
 ## What it cannot do
 
 - Show the picture with no delay at all. The table above has the measured times.
+- Show more frames than the app on the iPhone draws. The number goes down when little moves, and some apps draw 30 times a second.
+- Show or control the iPhone while its screen is off. The iPhone stops sending the picture when it locks.
+- Keep the iPhone cool. It has to record and send its screen: on an iPhone 15 with a simple game, streaming raised the power use from about 2 to 3 watts or more.
 - Go above 60 frames per second, also on iPhones with a 120 Hz screen.
 - Control the iPhone over AirPlay. Apple only allows watching there.
 - Pass a controller from the PC to the iPhone.
@@ -253,7 +257,7 @@ setup stays as it is. In Git Bash, with `rustup-init.exe` from [rustup.rs](https
     sh build.sh build --release    # target/release/pocketwide.exe
     sh build.sh test --release
 
-`--cable`, `--wifi` or `--airplay` opens that way, and `--stats` prints resolution, frame rate and timing.
+`--cable`, `--wifi` or `--airplay` opens that way, and `--stats` prints resolution, frame rate and timing. Without a phone, `sh build.sh test --release bench -- --ignored --nocapture` measures the way from a frame's arrival to the monitor.
 In `src`:
 
 - `phone.rs`: finds the phone, sets it up, and starts the stream Xcode uses to show a phone

@@ -26,9 +26,11 @@ pub enum Pick {
     Wheel,
     /// The mouse wheel's speed: normal, slow, fast
     Pace,
+    /// Pictures wait for the monitor in fullscreen: yes, no
+    Rush,
 }
-const PICKS: [(&str, u8); 8] =
-    [("theme", 3), ("first", 4), ("alone", 2), ("stream", 2), ("hide", 3), ("grab", 2), ("wheel", 2), ("pace", 3)];
+const PICKS: [(&str, u8); 9] =
+    [("theme", 3), ("first", 4), ("alone", 2), ("stream", 2), ("hide", 3), ("grab", 2), ("wheel", 2), ("pace", 3), ("rush", 2)];
 
 /// The most letters in the name for AirPlay.
 const LETTERS: usize = 24;
@@ -144,7 +146,7 @@ impl Settings {
 #[test]
 fn settings_survive_a_restart_and_a_broken_file() {
     let s = Settings {
-        picks: [2, 3, 1, 1, 2, 1, 1, 2], last: 3, name: "Kim's 12 PC".into(), folder: r"D:\My shots".into(),
+        picks: [2, 3, 1, 1, 2, 1, 1, 2, 1], last: 3, name: "Kim's 12 PC".into(), folder: r"D:\My shots".into(),
         volume: 35, muted: true, sharp: false, top: true, speed: true, long: 900,
     };
     assert_eq!(Settings::read(&s.write()), s);

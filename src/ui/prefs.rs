@@ -67,6 +67,11 @@ fn cards(a: &App, part: usize) -> Vec<(&'static str, &'static str, Vec<Row>)> {
                 Choice(vec![("Best", Act::Sharp, set.sharp), ("Lighter", Act::Light, !set.sharp)]),
             ),
             row("Start the stream in", "", choice(Pick::Stream, &[("A window", 0), ("Fullscreen", 1)])),
+            row(
+                "Least delay in fullscreen",
+                "Doesn’t wait for the monitor. A line may flash across fast scenes, unless FreeSync or G-Sync is on.",
+                switch(Pick::Rush),
+            ),
             row("Keep window on top", "Stays in front of other windows while you stream.", Switch(Act::Top, set.top)),
             row("Show frame rate", "A small number in the corner of the picture.", Switch(Act::Speed, set.speed)),
         ]),

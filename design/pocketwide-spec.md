@@ -149,6 +149,7 @@ Controls: choice buttons 40 high in a 3 padded track, radius 13. Switch 52 x 30,
 | | Name on your iPhone | text, "Pocketwide", 24 characters at most; empty means Pocketwide | Shown in Screen Mirroring, for AirPlay. |
 | Picture | Picture quality | Best, Lighter | Best: Sharpest. For Cable and good Wi-Fi. Lighter: For when it stutters. Fast scenes look softer. |
 | | Start the stream in | A window, Fullscreen | |
+| | Least delay in fullscreen | off, on | Doesn’t wait for the monitor. A line may flash across fast scenes, unless FreeSync or G-Sync is on. |
 | | Keep window on top | off, on | Stays in front of other windows while you stream. |
 | | Show frame rate | off, on | A small number in the corner of the picture. |
 | Sound | Volume | 0 to 100, 100 | Only Pocketwide, not the rest of the PC. |
