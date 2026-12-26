@@ -164,6 +164,12 @@ three ways. What is missing has a button that opens the right page or shows the 
 | Wi-Fi set up, found on this Wi-Fi | Wi-Fi |
 | Windows Firewall | AirPlay |
 
+**Save log file** on that page checks all three ways again, looks closer, and writes the reasons to
+`Pocketwide-scan.txt` on your desktop. It takes 10 seconds to a minute. For this it asks Windows about the network cards, the
+firewall and Apple devices on USB, checks that GitHub and Apple's server for the first setup can be reached, and turns
+the AirPlay receiver on for a moment, so Windows Firewall may ask. Names, serial numbers, network names and addresses
+are taken out. Still, read it before you share it.
+
 ## If something is wrong
 
 Start with **Check my setup**. Then:
@@ -205,7 +211,7 @@ Picture, sound and touches go straight between the iPhone and the PC. Pocketwide
 ads and no tracking. It goes online the first time, and again
 if a newer iOS needs newer files, to download Apple's screen tool from
 [a public copy on GitHub](https://github.com/doronz88/DeveloperDiskImage), and asks Apple to sign it
-for your iPhone. It does not look for new versions: **Settings > About > New versions** opens the page that has them.
+for your iPhone. **Save log file** only checks that both can be reached. It does not look for new versions: **Settings > About > New versions** opens the page that has them.
 
 Everything it keeps is in `%LOCALAPPDATA%\Pocketwide`:
 
@@ -228,8 +234,8 @@ You do not need to write code to help.
 
 - **Tell us whether it works for you.** Open an [issue](https://github.com/rosenberg-2002/pocketwide/issues)
   with your iPhone model, iOS version, Windows version, graphics card, and which of the three ways you used.
-- **Report a problem.** Say what you did, what you expected and what happened. A picture of
-  **Check my setup** helps a lot. Read the log before you attach it, as it can hold device names. Never attach the
+- **Report a problem.** Say what you did, what you expected and what happened. The file from
+  **Check my setup > Save log file** helps a lot. Read the log before you attach it, as it can hold device names. Never attach the
   `.plist` files or `airplay.txt`: they are keys.
 - **Suggest something.** Say what you want to do, not only which button you want.
 

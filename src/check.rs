@@ -16,6 +16,7 @@ use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
 use windows::core::{Interface, PWSTR, w};
 
 use crate::phone::{self, Trouble};
+use crate::scan::{note, why};
 use crate::ui::{APPLE_APP, HEVC, Way, Way::*};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -169,7 +170,9 @@ pub async fn run(set: impl Fn(usize, Found) + Send + Sync + Clone + 'static) {
     let answered = std::sync::Mutex::new([false; COUNT]);
     let told = |i: usize, f: Found| { answered.lock().unwrap()[i] = true; set(i, f) };
     if let Some(id) = &id {
-        let _ = tokio::time::timeout(Duration::from_secs(12), phone::inspect(id, &told)).await;
+        if tokio::time::timeout(Duration::from_secs(12), phone::inspect(id, &told)).await.is_err() {
+            note(PLUGGED, "the iPhone did not answer the last question within 12 seconds");
+        }
     }
     let answered = *answered.lock().unwrap();
     for i in [TRUST, IOS, DEVELOPER, FILES] {
@@ -199,10 +202,12 @@ fn this_pc(set: &impl Fn(usize, Found)) {
     let speakers = unsafe {
         CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL).and_then(|e| e.GetDefaultAudioEndpoint(eRender, eConsole))
     };
+    if let Err(e) = &speakers { why(SOUND, "finding speakers")(e) }
     set(SOUND, (if speakers.is_ok() { Ok } else { Bad }, ""));
     // Sends nothing: only asks Windows which way to an address outside this PC it would take (one
     // that is kept free for examples).
     let route = std::net::UdpSocket::bind("0.0.0.0:0").and_then(|s| { s.connect("192.0.2.1:9")?; s.local_addr() });
+    if let Err(e) = &route { why(NETWORK, "finding a way out")(e) }
     set(NETWORK, (if route.is_ok_and(|a| !a.ip().is_loopback() && !a.ip().is_unspecified()) { Ok } else { Bad }, ""));
     set(FIREWALL, firewall());
 }
@@ -214,14 +219,14 @@ pub fn build() -> Option<u32> {
 }
 
 /// None: no usable graphics card at all.
-fn hevc_in_hardware() -> Option<bool> {
+pub fn hevc_in_hardware() -> Option<bool> {
     unsafe {
         let mut device = None;
         D3D11CreateDevice(
             None, D3D_DRIVER_TYPE_HARDWARE, HMODULE::default(), D3D11_CREATE_DEVICE_VIDEO_SUPPORT,
             Some(&[D3D_FEATURE_LEVEL_11_0]), D3D11_SDK_VERSION, Some(&mut device), None, None,
-        ).ok()?;
-        let video: ID3D11VideoDevice = device?.cast().ok()?;
+        ).map_err(why(GRAPHICS, "DirectX 11")).ok()?;
+        let video: ID3D11VideoDevice = device?.cast().map_err(why(GRAPHICS, "video decoding")).ok()?;
         Some(video.CheckVideoDecoderFormat(&D3D11_DECODER_PROFILE_HEVC_VLD_MAIN, DXGI_FORMAT_NV12).is_ok_and(|b| b.as_bool()))
     }
 }

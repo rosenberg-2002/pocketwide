@@ -51,7 +51,7 @@ pub enum Page {
 /// What a click does.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Act {
-    Way(Way), Device(u8), Back, Link, OpenLog, Check, Again, Fix(u8),
+    Way(Way), Device(u8), Back, Link, OpenLog, Check, Again, Scan, Fix(u8),
     Settings, Close, Part(u8), Pick(Pick, u8), Name, OpenShots, PickShots, Licences, Report, Versions, Forget, Reset, Keep, Sure,
     Mute, Volume, Control, Homescreen, Turn, Shot, Menu, CloseMenu, Sharp, Light, Top, Speed, Full,
 }
@@ -103,6 +103,8 @@ pub struct App {
     /// Why the list is empty.
     pub missing: Option<Trouble>,
     pub checks: check::Results,
+    /// Where the scan's file went, or that it is on its way.
+    pub saved: Option<String>,
     /// A help page was opened from the check's results.
     pub from_check: bool,
     /// Start the phone by itself if it is the only one found.
@@ -146,7 +148,7 @@ pub struct App {
 impl App {
     fn new() -> Self {
         Self {
-            page: Page::List, way: Way::Cable, found: vec![], missing: None, checks: check::NONE, from_check: false, control: false,
+            page: Page::List, way: Way::Cable, found: vec![], missing: None, checks: check::NONE, saved: None, from_check: false, control: false,
             alone: false, part: 0, asked: None, told: None,
             set: Settings::load(), fullscreen: false, locked: false, lost: false, menu: false, hover: None, pressed: None,
             focus: None, moved: Instant::now(), toast: None, speed: String::new(), hits: vec![], scroll: 0.0, reach: 0.0,
@@ -801,8 +803,12 @@ fn results(p: &mut Sheet, x: f32, w: f32, wide: bool) -> f32 {
     let bw = p.button(Act::Back, x, y, 48.0, done, true);
     let again = p.width("Check again", 15.0, Font::Bold) + 44.0;
     let (ax, ay) = if bw + 10.0 + again <= w { (x + bw + 10.0, y) } else { (x, y + 58.0) };
-    p.button(Act::Again, ax, ay, 48.0, "Check again", false);
-    ay + 48.0
+    let bw = p.button(Act::Again, ax, ay, 48.0, "Check again", false);
+    let save = p.width("Save log file", 15.0, Font::Bold) + 44.0;
+    let (sx, sy) = if ax + bw + 10.0 + save <= x + w { (ax + bw + 10.0, ay) } else { (x, ay + 58.0) };
+    p.button(Act::Scan, sx, sy, 48.0, "Save log file", false);
+    let about = p.app.saved.clone().unwrap_or("Something fails? Save log file checks all three ways and writes the reasons to a file on your desktop.".into());
+    p.para(x, sy + 60.0, w, &about, 14.0, Font::Plain, on)
 }
 
 fn sign(p: &mut Sheet, r: Rect, m: Mark) {
@@ -1251,7 +1257,7 @@ mod tests {
                 draw(&name("airplay"), size, App { way: Way::Air, missing: Some(Trouble::AirPlay), ..base(Page::List) });
                 draw(&name("other"), size, base(Page::Help(Trouble::Other("lockdown session: Socket(Os { code: 10054, message: \"closed\" })".into()))));
                 draw(&name("check-bad"), size, App { checks: mixed, focus: Some(Act::Again), ..base(Page::Check) });
-                draw(&name("check-fine"), size, App { checks: fine, ..base(Page::Check) });
+                draw(&name("check-fine"), size, App { checks: fine, saved: Some(r"Saved: C:\Users\you\Desktop\Pocketwide-scan.txt".into()), ..base(Page::Check) });
                 draw(&name("check-wait"), size, base(Page::Check));
                 draw(&name("check-air"), size, App { way: Way::Air, checks: mixed, ..base(Page::Check) });
             }

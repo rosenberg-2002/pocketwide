@@ -24,7 +24,10 @@ pub fn find(wait: Duration, mut each: impl FnMut(SocketAddr) -> bool) {
         pQueryContext: context.cast(),
     };
     let mut cancel = DNS_SERVICE_CANCEL::default();
-    unsafe { DnsServiceBrowse(&request, &mut cancel) };
+    let status = unsafe { DnsServiceBrowse(&request, &mut cancel) };
+    if status != 9506 { // DNS_REQUEST_PENDING
+        crate::scan::note(crate::check::NEARBY, &format!("Windows does not search the network (error {status})"));
+    }
     let end = Instant::now() + wait;
     while let Ok(name) = names.recv_timeout(end.saturating_duration_since(Instant::now())) {
         if address(&name).is_some_and(&mut each) { break }

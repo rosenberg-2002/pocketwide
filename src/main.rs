@@ -10,6 +10,7 @@ mod check;
 mod control;
 mod mf;
 mod phone;
+mod scan;
 mod settings;
 mod ui;
 mod video;
@@ -17,6 +18,7 @@ mod wifi;
 
 use settings::{Pick, Settings};
 
+use std::os::windows::process::CommandExt as _;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
@@ -211,15 +213,29 @@ fn pick(i: usize) {
 }
 
 /// Runs the setup check and shows the results as they come.
-fn check_setup() {
-    app(|a| a.checks = check::NONE);
+/// `save`: looks closer and writes what it found to a file.
+fn check_setup(save: bool) {
+    app(|a| (a.checks, a.saved) = (check::NONE, save.then(|| "Scanning for the log file. This takes up to a minute.".into())));
     start(Page::Check, move |s| async move {
         let me = s.clone();
         let set = move |i: usize, found| {
             app(|a| if !me.quit.load(Relaxed) { a.checks[i] = found });
             redraw();
         };
-        tokio::select! { _ = s.stopped() => {}, _ = check::run(set) => {} }
+        if !save {
+            tokio::select! { _ = s.stopped() => {}, _ = check::run(set) => {} }
+            return;
+        }
+        let file = tokio::select! { _ = s.stopped() => return, r = scan::run(set) => r };
+        app(|a| a.saved = Some(match &file {
+            Ok(f) => format!("Saved: {}", f.display()),
+            Err(e) => format!("Windows did not let Pocketwide save the file. {e}"),
+        }));
+        redraw();
+        if let Ok(f) = file {
+            // Explorer needs the quotes right after the comma.
+            let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", f.display())).spawn();
+        }
     });
 }
 
@@ -238,7 +254,7 @@ fn fix(i: usize) {
             }
         };
         tokio::select! { _ = s.stopped() => return, _ = solved => {} }
-        if !s.quit.load(Relaxed) { check_setup() }
+        if !s.quit.load(Relaxed) { check_setup(false) }
     });
     app(|a| a.from_check = true);
     redraw();
@@ -749,7 +765,8 @@ fn click(hwnd: HWND, act: Act) {
             app(|a| a.set.last = way as u8 + 1);
             look(way, app(|a| a.way) != way);
         }
-        Act::Check | Act::Again => check_setup(),
+        Act::Check | Act::Again => check_setup(false),
+        Act::Scan => check_setup(true),
         Act::Fix(i) => fix(i as usize),
         Act::Device(i) => pick(i as usize),
         Act::Back | Act::Close => look(app(|a| a.way), false),

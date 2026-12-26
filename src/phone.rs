@@ -35,7 +35,7 @@ use idevice::{
 
 const NAME: &str = "Pocketwide";
 const DISPLAY_SERVICE: &str = "com.apple.coredevice.displayservice";
-const DDI_URL: &str = "https://raw.githubusercontent.com/doronz88/DeveloperDiskImage/main/PersonalizedImages/Xcode_iOS_DDI_Cryptex";
+pub const DDI_URL: &str = "https://raw.githubusercontent.com/doronz88/DeveloperDiskImage/main/PersonalizedImages/Xcode_iOS_DDI_Cryptex";
 /// What Apple's own Device Hub sends as `clientSupportedFeatures`.
 const CLIENT_FEATURES: u64 = 140;
 
@@ -488,15 +488,17 @@ async fn prepare(dev: &UsbmuxdDevice, tell: &dyn Fn(Step)) -> Result<(), Trouble
 /// person anything. Stops at the first thing that hides the rest.
 pub async fn inspect(id: &str, set: &(dyn Fn(usize, check::Found) + Sync)) -> Option<()> {
     use check::Mark::*;
-    let dev = find_cable(id).await.ok()?;
+    use crate::scan::{note, why};
+    let dev = find_cable(id).await.map_err(why(check::PLUGGED, "finding it again")).ok()?;
     let provider = over_cable(&dev).ok()?;
-    let mut lockdown = LockdownClient::connect(&provider).await.ok()?;
-    let version = lockdown.get_value(Some("ProductVersion"), None).await.ok()?.as_string()?.to_owned();
+    let mut lockdown = LockdownClient::connect(&provider).await.map_err(why(check::TRUST, "first contact")).ok()?;
+    let version = lockdown.get_value(Some("ProductVersion"), None).await.map_err(why(check::IOS, "asking for the version")).ok()?.as_string()?.to_owned();
+    note(check::IOS, &version);
     let new = version.split('.').next()?.parse::<u32>().ok()? >= 27;
     set(check::IOS, (if new { Ok } else { Bad }, ""));
     let trusted = match provider.get_pairing_file().await {
-        std::result::Result::Ok(pairing) => lockdown.start_session(&pairing).await.is_ok(),
-        Err(_) => false,
+        std::result::Result::Ok(pairing) => lockdown.start_session(&pairing).await.map_err(why(check::TRUST, "using the saved trust")).is_ok(),
+        Err(e) => { why(check::TRUST, "finding a saved trust")(e); false }
     };
     if !trusted {
         set(check::TRUST, (Bad, ""));
@@ -507,15 +509,15 @@ pub async fn inspect(id: &str, set: &(dyn Fn(usize, check::Found) + Sync)) -> Op
         return None;
     }
     set(check::TRUST, (Ok, ""));
-    let mut amfi = AmfiClient::connect(&provider).await.ok()?;
-    let developer = amfi.get_developer_mode_status().await.ok()?;
+    let mut amfi = AmfiClient::connect(&provider).await.map_err(why(check::DEVELOPER, "contact")).ok()?;
+    let developer = amfi.get_developer_mode_status().await.map_err(why(check::DEVELOPER, "asking")).ok()?;
     if !developer { let _ = amfi.reveal_developer_mode_option_in_ui().await; }
     set(check::DEVELOPER, (if developer { Ok } else { Bad }, ""));
     if !(new && developer) { return None }
-    let proxy = CoreDeviceProxy::connect(&provider).await.ok()?;
+    let proxy = CoreDeviceProxy::connect(&provider).await.map_err(why(check::FILES, "opening the tunnel")).ok()?;
     let port = proxy.tunnel_info().server_rsd_port;
-    let mut adapter = proxy.create_software_tunnel().ok()?.to_async_handle();
-    let rsd = handshake(&mut adapter, port).await.ok()?;
+    let mut adapter = proxy.create_software_tunnel().map_err(why(check::FILES, "using the tunnel")).ok()?.to_async_handle();
+    let rsd = handshake(&mut adapter, port).await.map_err(why(check::FILES, "talking through the tunnel")).ok()?;
     set(check::FILES, (if rsd.services.contains_key(DISPLAY_SERVICE) { Ok } else { Note }, ""));
     Some(())
 }
@@ -639,7 +641,9 @@ async fn sign_in(addr: SocketAddr, mut file: RpPairingFile) -> Option<Control> {
     match tokio::time::timeout(Duration::from_secs(8), signed_in).await {
         Ok(Ok(control)) => Some(control),
         other => {
-            log(&format!("wifi sign-in at {addr}: {:?}", other.map(|r| r.err())));
+            let e = format!("{:?}", other.map(|r| r.err()));
+            crate::scan::note(check::NEARBY, &format!("an iPhone here did not accept this PC's key: {e}"));
+            log(&format!("wifi sign-in at {addr}: {e}"));
             None
         }
     }
